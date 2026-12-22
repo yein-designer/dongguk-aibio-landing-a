@@ -1,0 +1,109 @@
+---
+// 지원서 항목 하나를 그린다 (항목 정의는 src/data/apply.ts)
+import Icon from '../Icon.astro';
+import type { FieldDef } from '../../data/apply';
+import { msg } from '../../data/apply';
+
+interface Props { f: FieldDef }
+const { f } = Astro.props;
+const id = `f-${f.name}`;
+const errId = `${id}-err`;
+const capId = `${id}-cap`;
+const describedBy = [f.caption ? capId : '', errId].filter(Boolean).join(' ');
+const group = f.kind === 'choice' || f.kind === 'radio' || f.kind === 'checks';
+const cols = 'options' in f ? (f.options.length <= 3 ? f.options.length : 2) : 1;
+---
+{group ? (
+  <fieldset class="field" data-field data-name={f.name} data-kind={f.kind} aria-describedby={describedBy}>
+    <legend>{f.label}{f.required ? <span class="req" aria-hidden="true"> *</span> : ' (선택)'}{f.required && <span class="sr-only">(필수)</span>}</legend>
+    {f.kind === 'choice' && (
+      <div class={`choices choices--${cols}`}>
+        {f.options.map((op) => (
+          <label class="choice">
+            <input type="radio" name={f.name} value={op.value} />
+            <span class="choice__box"><Icon name="check" size={16} />{op.label}</span>
+          </label>
+        ))}
+      </div>
+    )}
+    {f.kind === 'radio' && (
+      <div class="radios">
+        {f.options.map((op) => (
+          <label class="radio">
+            <input type="radio" name={f.name} value={op.value} />
+            <span class="radio__mark" aria-hidden="true"></span>{op.label}
+          </label>
+        ))}
+      </div>
+    )}
+    {f.kind === 'checks' && (
+      <div class="checks" data-none={f.none}>
+        {f.options.map((op) => (
+          <label class="check">
+            <input type="checkbox" name={f.name} value={op.value} />
+            <span class="check__mark" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span>{op.label}
+          </label>
+        ))}
+      </div>
+    )}
+    {f.caption && <p class="field__caption" id={capId}>{f.caption}</p>}
+    <p class="field__error" id={errId} data-error></p>
+  </fieldset>
+) : f.kind === 'yearMonth' ? (
+  <fieldset class="field" data-field data-name={f.name} data-kind={f.kind} aria-describedby={errId}>
+    <legend class="sr-only">{f.label}</legend>
+    <div class="field-row field-row--2">
+      <div class="field">
+        <label class="field__label" for={`${id}-y`}>졸업(예정) 연<span class="req" aria-hidden="true"> *</span></label>
+        <select class="select" id={`${id}-y`} name={`${f.name}Year`} required>
+          <option value="">연도 선택</option>
+          {f.years.map((y) => <option value={String(y)}>{y}년</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for={`${id}-m`}>월<span class="req" aria-hidden="true"> *</span></label>
+        <select class="select" id={`${id}-m`} name={`${f.name}Month`} required>
+          <option value="">월 선택</option>
+          {Array.from({ length: 12 }, (_, i) => <option value={String(i + 1).padStart(2, '0')}>{i + 1}월</option>)}
+        </select>
+      </div>
+    </div>
+    <p class="field__error" id={errId} data-error></p>
+  </fieldset>
+) : (
+  <div class="field" data-field data-name={f.name} data-kind={f.kind}>
+    <label class="field__label" for={id}>
+      {f.label}{f.required ? <span class="req" aria-hidden="true"> *</span> : ' (선택)'}
+    </label>
+    {f.kind === 'select' ? (
+      <select class="select" id={id} name={f.name} required aria-describedby={describedBy}>
+        <option value="">{f.placeholder ?? '선택'}</option>
+        {f.options.map((op) => <option value={op.value}>{op.label}</option>)}
+      </select>
+    ) : f.kind === 'textarea' ? (
+      <div class="textarea-wrap">
+        <textarea class="textarea" id={id} name={f.name} maxlength={f.max} placeholder={f.placeholder} data-count aria-describedby={`${describedBy} ${id}-cnt`}></textarea>
+        <span class="counter" id={`${id}-cnt`} data-counter aria-hidden="true">0/{f.max.toLocaleString('ko-KR')}</span>
+      </div>
+    ) : (
+      <input
+        class="input"
+        id={id}
+        name={f.name}
+        type={f.kind === 'email' ? 'email' : 'text'}
+        inputmode={f.kind === 'birth' ? 'numeric' : f.kind === 'email' ? 'email' : undefined}
+        autocomplete={f.kind === 'email' ? 'email' : f.kind === 'birth' ? 'bday' : 'off'}
+        maxlength={f.kind === 'birth' ? 8 : 'max' in f ? f.max : undefined}
+        data-digits={f.kind === 'birth' ? 8 : undefined}
+        data-count={f.kind === 'text' && !f.required ? '' : undefined}
+        placeholder={f.placeholder}
+        aria-describedby={describedBy}
+      />
+    )}
+    {f.kind === 'textarea' || (f.kind === 'text' && !f.required) ? (
+      <p class="field__error" data-limit hidden>{msg.maxLen(f.max)}</p>
+    ) : null}
+    {f.caption && <p class="field__caption" id={capId}>{f.caption}</p>}
+    <p class="field__error" id={errId} data-error></p>
+  </div>
+)}

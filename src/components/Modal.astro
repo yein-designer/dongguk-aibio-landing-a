@@ -1,6 +1,7 @@
 ---
 // 안내 창 (개인정보처리방침·이메일무단수집거부). 닫기·Esc·창 밖 누르기로 닫힘, 닫으면 연 링크로 초점이 돌아감
 interface Props { id: string; title: string; wide?: boolean }
+// 버튼을 바꾸려면 slot="foot"에 넣는다 (나가기 확인 창)
 const { id, title, wide = false } = Astro.props;
 ---
 <dialog class:list={['modal', { 'modal--wide': wide }]} id={id} aria-labelledby={`${id}-title`}>
@@ -8,7 +9,7 @@ const { id, title, wide = false } = Astro.props;
     <h2 class="modal__title" id={`${id}-title`}>{title}</h2>
     <div class="modal__body"><slot /></div>
     <div class="modal__foot">
-      <button type="button" class="btn btn--primary" data-modal-close>닫기</button>
+      {Astro.slots.has('foot') ? <slot name="foot" /> : <button type="button" class="btn btn--primary" data-modal-close>닫기</button>}
     </div>
   </div>
 </dialog>
@@ -45,5 +46,10 @@ const { id, title, wide = false } = Astro.props;
   }
   .modal__body :global(h3) { margin: 16px 0 4px; color: var(--color-text); font-size: var(--fs-body-s); font-weight: 700; }
   .modal__body :global(ul) { list-style: disc; padding-left: 20px; }
-  .modal__foot { display: flex; justify-content: flex-end; }
+  .modal__foot { display: flex; justify-content: flex-end; gap: 8px; }
+  /* 확인 창: 모바일은 세로로 쌓고 주 버튼이 맨 위 */
+  @media (max-width: 479px) {
+    .modal__foot { flex-direction: column-reverse; }
+    .modal__foot :global(.btn) { width: 100%; }
+  }
 </style>

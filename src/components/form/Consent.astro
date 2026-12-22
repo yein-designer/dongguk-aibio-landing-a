@@ -1,0 +1,21 @@
+---
+// 필수 동의 상자: 체크 + `전문 보기` ↔ `전문 닫기` (지원서 ①, 사전알림)
+import Icon from '../Icon.astro';
+import { msg } from '../../data/apply';
+interface Props { name: string; label: string; lines: string[]; id: string }
+const { name, label, lines, id } = Astro.props;
+---
+<div class="consent field" data-field data-name={name} data-kind="agree">
+  <div class="consent__head">
+    <label class="check">
+      <input type="checkbox" name={name} value="true" aria-describedby={`${id}-err`} />
+      <span class="check__mark" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span>
+      <span>{label}</span>
+    </label>
+    <button type="button" class="text-link consent__toggle" aria-expanded="false" aria-controls={`${id}-full`} data-consent-toggle data-open={msg.openFull} data-close={msg.closeFull}>{msg.openFull}</button>
+  </div>
+  <div class="consent__full" id={`${id}-full`} hidden>
+    {lines.map((l) => <p>{l}</p>)}
+  </div>
+  <p class="field__error" id={`${id}-err`} data-error></p>
+</div>

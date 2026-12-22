@@ -1,0 +1,14 @@
+---
+// 토스트 (헤더 아래 가운데, 2.5초). 내용은 scripts/form.ts 의 toast()가 채운다
+import Icon from '../Icon.astro';
+---
+<div class="toast" role="status" aria-live="polite" data-toast data-kind="ok">
+  <span class="toast__icon" aria-hidden="true">
+    <Icon name="check" size={16} stroke={3} class="icon-ok" />
+    <Icon name="alert" size={16} stroke={3} class="icon-fail" />
+  </span>
+  <span>
+    <span class="toast__title" data-toast-title></span>
+    <span class="toast__sub" data-toast-sub style="display:block"></span>
+  </span>
+</div>

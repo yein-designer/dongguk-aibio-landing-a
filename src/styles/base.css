@@ -49,6 +49,11 @@ button, input, select, textarea {
   color: inherit;
 }
 
+/* hidden 속성은 항상 숨김 (display를 준 요소에도) */
+[hidden] {
+  display: none !important;
+}
+
 button {
   cursor: pointer;
   background: none;

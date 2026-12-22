@@ -1,0 +1,7 @@
+---
+// 백엔드 주소가 비어 있으면 화면 맨 위에 자동으로 보인다. 주소를 넣으면 사라진다 (F-14)
+import { site } from '../../data/site';
+import { msg } from '../../data/apply';
+const demo = !site.백엔드주소.trim();
+---
+{demo && <p class="demo-banner">{msg.demo}</p>}

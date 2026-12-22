@@ -31,10 +31,19 @@ npm run preview  # 만든 배포용 파일 미리 보기
 |---|---|
 | 모집 기간·정원·연락처·선발 일정 등 모집 정보 | `src/data/site.ts`의 `site` |
 | 섹션별 문구 (제목, 설명, 카드, FAQ) | `src/data/site.ts`의 `copy` |
+| 지원서 항목·선택지·오류 문구·동의 문구 | `src/data/apply.ts` |
+| 백엔드 연결 (저장·조회) | `site.ts`의 `백엔드주소` + `src/scripts/apply-api.ts` |
 | 색·글자 크기·간격 | `src/styles/tokens.css` |
 | 이미지 | `src/assets/img/` (빌드할 때 자동으로 압축·변환) |
 
 모집 기간 밖에는 위쪽 `지원하기` 버튼이 `사전알림 신청`으로 바뀝니다 (`site.모집시작`·`site.모집마감` 기준, 방문한 시점으로 계산).
+
+## 지원서와 백엔드
+
+- 지원서는 6단계입니다. 항목은 모두 임시 값이며 운영기관 확정 뒤 `src/data/apply.ts`만 고치면 됩니다.
+- `백엔드주소`가 비어 있으면 **아무것도 저장하지 않고** 정해진 결과를 돌려줍니다. 화면 맨 위에 `시연용 화면: 입력 내용은 저장되지 않습니다`가 보입니다.
+- 백엔드 개발자는 `apply-api.ts`의 6개 함수(`submitApplication`, `checkSubmitted`, `saveDraft`, `hasDraft`, `loadDraft`, `subscribeNotify`) 안쪽만 바꾸면 됩니다. 응답 모양: `{ result: "success" | "duplicate" | "closed" | "not_found" | "fail", data?, message? }`
+- 다른 결과 화면 미리보기 (내 컴퓨터 `npm run dev`에서만): 주소 끝에 `?preview=duplicate`, `?preview=fail`, `?preview=closed`를 붙입니다. 예: `/apply/done/?preview=fail`
 
 ## 폴더
 
@@ -53,5 +62,7 @@ src/
 
 - [x] 랜딩 (S1~S11, 머리글·바닥글, 안내 창)
 - [x] 404
-- [ ] 지원서 (`/apply/`), 제출 완료, 지원 확인, 사전알림 신청
+- [x] 지원서 6단계 (`/apply/`): 칸 검사, 임시저장, 나가기 확인, 요약, 제출
+- [x] 제출 결과 (`/apply/done/`): 완료 / 이미 지원 / 실패
+- [ ] 지원 확인·이어쓰기 (`/apply/check/`), 사전알림 신청 (`/notify/`)
 - [ ] 공유 이미지·검색 설정, 품질 점검
