@@ -223,6 +223,18 @@ button {
   opacity: 1;
   transform: none;
 }
+/* 첫 화면: 스크립트를 기다리지 않고 페이지가 열리자마자 올라온다 (첫 표시가 늦어지지 않게) */
+.js [data-reveal='load'] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: reveal-load 0.4s ease-out both;
+  animation-delay: calc(var(--reveal-i, 0) * 80ms);
+}
+@keyframes reveal-load {
+  from { opacity: 0.01; transform: translateY(48px); }
+  to { opacity: 1; transform: none; }
+}
 
 /* 묶음 제목 (제목 + 설명 한 줄) */
 .group-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }

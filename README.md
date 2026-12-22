@@ -19,7 +19,8 @@ npm run preview  # 만든 배포용 파일 미리 보기
 
 ## 글꼴
 
-- 본문: Pretendard (npm 패키지로 포함, 따로 할 일 없음)
+- 본문: Pretendard (`public/fonts/pretendard/`, 쓰는 굵기 400·600·700만, 라이선스 OFL 1.1 동봉)
+  - 화면 표시가 늦어지지 않게 페이지를 다 불러온 뒤 적용합니다. 첫 방문 때 아주 잠깐 시스템 글꼴로 보였다가 바뀝니다.
 - 첫 화면 큰 제목: **GFC Red Spirit Bold**
   - 사용 권한 확인 전이라 이 저장소에는 **글꼴 파일을 넣지 않았습니다.**
   - 내 컴퓨터에서 보려면 `public/fonts/gfc/GFCRedSpirit-Bold.woff2` 위치에 파일을 두세요 (이 폴더는 저장소에 올라가지 않음).
@@ -35,6 +36,9 @@ npm run preview  # 만든 배포용 파일 미리 보기
 | 백엔드 연결 (저장·조회) | `site.ts`의 `백엔드주소` + `src/scripts/apply-api.ts` |
 | 색·글자 크기·간격 | `src/styles/tokens.css` |
 | 이미지 | `src/assets/img/` (빌드할 때 자동으로 압축·변환) |
+| 배포 주소 (공유 미리보기·사이트맵·robots에 쓰임) | `site.ts`의 `배포주소` (지금은 `https://example.com` 자리표시) |
+| 공유 미리보기 이미지 (1200×630) · 파비콘 | `public/og.jpg` · `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
+| 검색 설명 | `src/layouts/Base.astro`의 `description` |
 
 모집 기간 밖에는 위쪽 `지원하기` 버튼이 `사전알림 신청`으로 바뀝니다 (`site.모집시작`·`site.모집마감` 기준, 방문한 시점으로 계산).
 
@@ -66,4 +70,7 @@ src/
 - [x] 제출 결과 (`/apply/done/`): 완료 / 이미 지원 / 실패
 - [x] 지원 확인·이어쓰기 (`/apply/check/`)
 - [x] 사전알림 신청 (`/notify/`, 모집 기간 밖에만)
-- [ ] 공유 이미지·검색 설정, 품질 점검
+- [x] 공유 이미지·검색 설정: 페이지별 제목·설명, 공유 미리보기, 파비콘, `robots.txt`, `sitemap.xml`, 지원서·결과·사전알림·404는 검색 제외(noindex)
+- [x] 품질 점검 (Lighthouse 모바일, 2026-12-22): 랜딩 성능 97 · 접근성 100 / 지원서 100 · 100 / 지원 확인 96 · 100
+  - 권장 사항 96점은 GFC 글꼴 파일이 없어 생기는 404 하나 때문입니다 (파일을 넣으면 사라짐).
+- [ ] 실제 휴대폰 확인, 키보드만으로 전체 조작 확인

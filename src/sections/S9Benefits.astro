@@ -15,7 +15,7 @@ const s = copy.benefits;
           <span class="benefit__icon" set:html={icon(b.아이콘)} />
           <h3 class="benefit__title pre">{b.이름}</h3>
           <p class="benefit__desc pre">{b.설명}</p>
-          {b.핵심 && <span class="benefit__badge" aria-label="핵심 혜택"><Icon name="star" size={15} stroke={1.5} /></span>}
+          {b.핵심 && <span class="benefit__badge" role="img" aria-label="핵심 혜택"><Icon name="star" size={15} stroke={1.5} /></span>}
         </li>
       ))}
     </ul>

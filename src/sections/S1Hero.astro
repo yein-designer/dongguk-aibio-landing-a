@@ -14,12 +14,12 @@ const info = [
   <Image class="hero__kv" src={kv} alt="" widths={[960, 1440, 1920, 2880]} sizes="132vw" loading="eager" fetchpriority="high" format="webp" quality={72} />
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__inner container">
-    <div class="hero__headline" data-reveal>
+    <div class="hero__headline" data-reveal="load">
       <h1 class="hero__title" id="hero-title">{copy.hero.제목}</h1>
       <p class="hero__sub">{copy.hero.보조}</p>
       <p class="hero__desc">{copy.hero.설명}</p>
     </div>
-    <div class="hero__summary" data-reveal>
+    <div class="hero__summary" data-reveal="load" style="--reveal-i:1">
       <p class="hero__course">{site.과정명.값}</p>
       <dl class="hero__info">
         {info.map(([k, val, acc]) => (

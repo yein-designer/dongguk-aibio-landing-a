@@ -38,7 +38,7 @@ export function initModals() {
 
 /** 스크롤 등장 (F-10): 섹션 진입 시 위→아래 순서로 0.4초, 80ms 간격 */
 export function initReveal() {
-  const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  const items = document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal="load"])');
   if (reduceMotion() || !('IntersectionObserver' in window)) {
     items.forEach((el) => el.classList.add('is-in'));
     return;
