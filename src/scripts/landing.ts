@@ -43,20 +43,49 @@ function initCurriculum() {
   let index = 0;
   // 처음에는 시안처럼 손잡이가 막대 왼쪽 끝, 칸은 채우지 않음 (내용은 01 공통기초)
   let untouched = true;
+  const fills = segs.map((s) => s.querySelector<HTMLElement>('.cur__seg-fill'));
+  const last = segs.length - 1;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let curX = 0; // 손잡이(채움 끝)의 지금 위치
+  let raf = 0;
 
   const endX = (i: number) => {
     const s = segs[i];
     return s.offsetLeft + s.offsetWidth;
   };
-  const placeHandle = () => { handle.style.left = untouched ? '0px' : `${endX(index)}px`; };
+  // 손잡이 위치 x까지 노랑을 한 줄로 이어 채움 [확정, 2026-12-22 요청자]
+  // 칸마다 따로 채우지 않고 왼쪽부터 x까지 이어지게. '취업 연계'는 채움 대신 노란 점선이 같은 방향으로 그어지거나 지워짐
+  const paint = (x: number) => {
+    curX = x;
+    handle.style.left = `${x}px`;
+    segs.forEach((s, k) => {
+      const r = Math.max(0, Math.min(1, (x - s.offsetLeft) / s.offsetWidth));
+      if (k === last) s.style.setProperty('--end-p', String(r));
+      else if (fills[k]) fills[k]!.style.transform = `scaleX(${r})`;
+      s.classList.toggle('is-filled', k === last ? r > 0.5 : r >= 0.5);
+    });
+  };
+  // 지금 위치에서 목표 위치까지 일정한 속도로 미끄러지며 채움
+  const slideTo = (x: number) => {
+    cancelAnimationFrame(raf);
+    const from = curX, dist = Math.abs(x - from);
+    if (reduce || dist < 1 || !bar.offsetWidth) { paint(x); return; }
+    const dur = Math.max(300, Math.min(900, (dist / bar.offsetWidth) * 1100));
+    const t0 = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - t0) / dur);
+      paint(from + (x - from) * ease(t));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  };
+  const placeHandle = () => { cancelAnimationFrame(raf); paint(untouched ? 0 : endX(index)); };
 
   const select = (i: number, fromAcc = false, initial = false) => {
     if (!initial) untouched = false;
-    index = Math.max(0, Math.min(segs.length - 1, i));
-    segs.forEach((s, k) => {
-      s.classList.toggle('is-filled', !untouched && k <= index);
-      s.setAttribute('aria-pressed', String(k === index));
-    });
+    index = Math.max(0, Math.min(last, i));
+    segs.forEach((s, k) => s.setAttribute('aria-pressed', String(k === index)));
     const mobile = window.matchMedia('(max-width: 1023px)').matches;
     panels.forEach((p, k) => {
       if (mobile && fromAcc) return;
@@ -65,7 +94,8 @@ function initCurriculum() {
     accs.forEach((a, k) => a.setAttribute('aria-expanded', String(!panels[k].hidden)));
     handle.setAttribute('aria-valuenow', String(index + 1));
     handle.setAttribute('aria-valuetext', names[index]);
-    placeHandle();
+    if (initial) placeHandle();
+    else slideTo(endX(index));
   };
 
   segs.forEach((s, i) => s.addEventListener('click', () => select(i)));
@@ -79,34 +109,23 @@ function initCurriculum() {
     if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); select(index + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); select(index - 1); }
     if (e.key === 'Home') { e.preventDefault(); select(0); }
-    if (e.key === 'End') { e.preventDefault(); select(segs.length - 1); }
+    if (e.key === 'End') { e.preventDefault(); select(last); }
   });
-  // 손잡이 끌기: 좌우 양방향, 놓은 위치의 칸이 선택됨
+  // 손잡이 끌기: 좌우 양방향, 끄는 동안 채움이 따라오고 놓은 위치의 칸이 선택됨
   handle.addEventListener('pointerdown', (e) => {
+    cancelAnimationFrame(raf);
+    untouched = false;
     handle.setPointerCapture(e.pointerId);
     handle.classList.add('is-dragging');
     const rect = bar.getBoundingClientRect();
-    // 끄는 동안 노랑 채움이 손잡이 위치까지 따라옴 (마지막 '취업 연계' 칸은 테두리만)
-    const fills = segs.map((s) => s.querySelector<HTMLElement>('.cur__seg-fill'));
-    root.classList.add('is-dragging');
-    const move = (ev: PointerEvent) => {
-      const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
-      handle.style.left = `${x}px`;
-      segs.forEach((s, k) => {
-        const r = Math.max(0, Math.min(1, (x - s.offsetLeft) / s.offsetWidth));
-        if (fills[k]) fills[k]!.style.transform = `scaleX(${r})`;
-        s.classList.toggle('is-filled', k === segs.length - 1 ? r > 0.5 : r >= 0.5);
-      });
-    };
+    const move = (ev: PointerEvent) => paint(Math.max(0, Math.min(rect.width, ev.clientX - rect.left)));
     const up = (ev: PointerEvent) => {
       handle.classList.remove('is-dragging');
-      root.classList.remove('is-dragging');
-      fills.forEach((f) => f && f.style.removeProperty('transform'));
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
       const x = ev.clientX - rect.left;
-      let pick = segs.length - 1;
+      let pick = last;
       for (let k = 0; k < segs.length; k++) {
         if (x < segs[k].offsetLeft + segs[k].offsetWidth) { pick = k; break; }
       }
@@ -118,6 +137,13 @@ function initCurriculum() {
   });
   window.addEventListener('resize', placeHandle);
   select(0, false, true);
+  // 섹션에 처음 도착하면 손잡이가 한 칸 움직여 '01 공통기초'를 채움 (그 전에 직접 골랐으면 그대로) [확정, 2026-12-22 요청자]
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    if (untouched && bar.offsetWidth) window.setTimeout(() => { if (untouched) select(0); }, 300);
+  }, { threshold: 0.6 });
+  io.observe(bar);
 }
 
 /* ── S5 프로젝트 탭 (F-05): 좌우 화살표로 이동 ── */

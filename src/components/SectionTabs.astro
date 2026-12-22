@@ -55,9 +55,9 @@ import { tabs } from '../data/site';
     transform-origin: left;
     transition: transform 0.3s var(--ease-out);
   }
-  /* Figma `UI/Section tab item` Hover: 노랑 글자 + 밑줄이 왼→오로 (0.3초) */
+  /* Figma `UI/Section tab item` Hover: 흰 글자(#FFFFFF, 2026-12-22 요청자) + 노랑 밑줄이 왼→오로 (0.3초) */
   .section-tabs__tab { transition: color 0.3s var(--ease-out); }
-  .section-tabs__tab:hover { color: var(--color-accent); }
+  .section-tabs__tab:hover, .section-tabs__tab[aria-current='true']:hover { color: #ffffff; }
   .section-tabs__tab:hover::after { transform: scaleX(1); }
   .section-tabs__tab[aria-current='true'] { color: var(--color-text); }
   .section-tabs__tab[aria-current='true']::after { transform: scaleX(1); }

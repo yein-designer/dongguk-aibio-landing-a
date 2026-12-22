@@ -4,7 +4,7 @@
 // - 움직임 줄이기 설정을 켠 사람에게는 재생하지 않음
 // 왼쪽 AI 칩은 CSS(.is-play), 오른쪽 DNA는 아래 캔버스 입자 그림
 //
-// DNA 형성 순서 (요청자 그림, 2026-12-22). 단계는 조금씩 겹쳐 이어짐
+// DNA 형성 순서 (요청자 그림, 2026-12-22). 단계가 많이 겹쳐 빠르게 이어짐(전체 약 1.75초, 2026-12-22 요청: 더 빠르게·겹치게)
 //   ① 앞 가닥: 왼쪽 위 → 가운데 → 아래 끝
 //   ② 다른 가닥: 위 → 고리 → 오른쪽 아래 끝
 //   ③ 흰 가로대: 위에서 아래로 차례로, 하나씩 왼쪽 → 오른쪽으로 그어짐
@@ -13,20 +13,21 @@
 // 입자마다 몇 단계·몇 번째인지는 순서 지도(s2_bio_order.png)에 색으로 들어 있음
 //   R = 단계 × 40, G = 그 단계 안 진행(0~255), B = 가로대 순서(위 → 아래)
 
-type Dust = { play: () => void; preload: () => void };
+type Dust = { play: () => Promise<void>; preload: () => void };
 
 // 단계별 시작 시각과 길이(ms)
 const STAGE: Record<number, [number, number]> = {
-  1: [0, 900],
-  2: [630, 900],
-  3: [1100, 750], // 가로대 전체가 차례로 시작하는 구간
-  4: [1500, 700],
-  5: [2150, 300],
+  1: [0, 700],
+  2: [250, 700], // ①이 1/3쯤 그려졌을 때 시작
+  3: [550, 600], // 가로대 전체가 차례로 시작하는 구간
+  4: [800, 600],
+  5: [1200, 250],
 };
-const RUNG = 260; // 가로대 하나가 그어지는 시간
-const MOVE = 450; // 입자 하나가 근처에서 제자리로 모여드는 시간
-const END = 3000; // 전체 길이
-const GLOW_FROM = 2250; // 노란 빛 번짐이 켜지기 시작하는 시각
+const RUNG = 220; // 가로대 하나가 그어지는 시간
+const MOVE = 380; // 입자 하나가 근처에서 제자리로 모여드는 시간
+export const DNA_END = 1750; // 전체 길이
+const END = DNA_END;
+const GLOW_FROM = 1250; // 노란 빛 번짐이 켜지기 시작하는 시각
 
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -198,13 +199,15 @@ function makeDust(card: HTMLElement): Dust | null {
     }
     card.classList.add('is-dna');
     const t0 = performance.now();
-    const tick = (now: number) => {
-      const t = now - t0;
-      draw(t);
-      if (t < END) raf = requestAnimationFrame(tick);
-      else card.classList.remove('is-dna'); // 끝나면 원래 그림(선명한 이미지)으로 바꿈
-    };
-    raf = requestAnimationFrame(tick);
+    await new Promise<void>((done) => {
+      const tick = (now: number) => {
+        const t = now - t0;
+        draw(t);
+        if (t < END) raf = requestAnimationFrame(tick);
+        else { card.classList.remove('is-dna'); done(); } // 끝나면 원래 그림(선명한 이미지)으로 바꿈
+      };
+      raf = requestAnimationFrame(tick);
+    });
   };
 
   return { play, preload };
@@ -216,13 +219,30 @@ export function initS2() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const AI_END = 1550; // 왼쪽 칩: 배선 1초 + 칩 0.8초(0.75초에 시작)
+
   cards.forEach((card) => {
     const dust = makeDust(card);
-    const play = () => {
+    // 한 회차 재생: 끝날 때까지 기다림
+    const play = async () => {
       card.classList.remove('is-play');
       void card.offsetWidth; // 애니메이션을 처음부터 다시 시작
       card.classList.add('is-play');
-      dust?.play();
+      if (dust) await dust.play();
+      else await wait(AI_END);
+    };
+    // 마우스를 올린 동안 반복. 떼면 하던 회차까지만 마저 그리고 멈춤. 회차 사이에 완성 그림을 0.6초 보여 줌 [확정, 2026-12-22 요청자]
+    let hovering = false;
+    let running = false;
+    const loop = async () => {
+      if (running) return;
+      running = true;
+      while (hovering) {
+        await play();
+        if (hovering) await wait(600);
+      }
+      running = false;
     };
     // 순서 지도는 카드가 화면 가까이 왔을 때 미리 받아 둠
     if (dust) {
@@ -232,7 +252,8 @@ export function initS2() {
       near.observe(card);
     }
     if (hover) {
-      card.addEventListener('mouseenter', play);
+      card.addEventListener('mouseenter', () => { hovering = true; loop(); });
+      card.addEventListener('mouseleave', () => { hovering = false; });
     } else {
       const io = new IntersectionObserver(
         (entries) => {

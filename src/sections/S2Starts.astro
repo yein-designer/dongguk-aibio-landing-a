@@ -56,7 +56,7 @@ const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px,
 <style>
   .starts { display: grid; gap: 20px; }
   .start-card {
-    transition: border-color 0.3s var(--ease-out);
+    transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out);
     display: flex;
     flex-direction: column;
     padding: 24px;
@@ -65,7 +65,8 @@ const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px,
     background: var(--color-surface);
   }
   /* 마우스 올림: 테두리가 밝은 회색으로 [확정, 2026-12-22 요청자] */
-  .start-card:hover { border-color: var(--color-input-line); }
+  /* + 같은 색 바깥 광선 [확정, 2026-12-22 요청자] */
+  .start-card:hover { border-color: var(--color-input-line); box-shadow: 0 0 24px 2px rgba(107, 115, 128, 0.45); }
   .start-card__pic {
     position: relative;
     aspect-ratio: 472 / 168;

@@ -116,14 +116,23 @@ const steps = s.단계;
     background: var(--color-accent);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.35s var(--ease-out);
+    /* 채움은 손잡이 위치에 맞춰 script가 한 프레임씩 정함(이어 채움) */
   }
-  .cur.is-dragging .cur__seg-fill { transition: none; }
   .cur__seg-name, .cur__seg-hours { position: relative; }
   .cur__seg.is-filled { color: var(--color-on-accent); }
-  .cur__seg.is-filled .cur__seg-fill { transform: scaleX(1); }
-  .cur__seg--end.is-filled { color: var(--color-accent); border-color: var(--color-accent); }
+  .cur__seg--end.is-filled { color: var(--color-accent); }
+  /* '취업 연계' 노란 점선: 손잡이가 지나가는 방향으로 그어지고(왼→오) 돌아오면 지워짐(오→왼). 회색 점선은 그대로 아래에 */
+  .cur__seg--end::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px dashed var(--color-accent);
+    border-radius: inherit;
+    clip-path: inset(0 calc((1 - var(--end-p, 0)) * 100%) 0 0);
+    pointer-events: none;
+  }
   .cur__seg--end .cur__seg-fill { display: none; }
+  .cur__seg--end { overflow: visible; } /* 노란 점선(::after)이 회색 점선 자리에 겹치도록 */
   .cur__handle {
     position: absolute;
     top: -28px;
@@ -133,10 +142,9 @@ const steps = s.단계;
     margin-left: -8px;
     cursor: grab;
     touch-action: none;
-    transition: left 0.35s var(--ease-out);
     border-radius: 8px;
   }
-  .cur__handle.is-dragging { cursor: grabbing; transition: none; }
+  .cur__handle.is-dragging { cursor: grabbing; }
   .cur__knob {
     position: absolute;
     top: 0;
