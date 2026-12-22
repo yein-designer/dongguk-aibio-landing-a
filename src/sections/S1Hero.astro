@@ -2,6 +2,12 @@
 import { Image } from 'astro:assets';
 import kv from '../assets/img/s1_keyvisual.png';
 import { site, copy, show } from '../data/site';
+// 큰 제목은 GFC 글꼴 모양을 그린 그림 (글꼴 파일 재배포 금지). 문구를 바꾸면 `npm run make-title` 로 다시 만든다
+import titleSvg from '../assets/hero-title.svg?raw';
+const titleText = titleSvg.match(/data-text="([^"]+)"/)?.[1];
+const titleOk = titleText === copy.hero.제목;
+if (!titleOk) console.warn(`[제목 그림] 문구가 달라요. npm run make-title 로 다시 만들어 주세요. (그림: ${titleText} / 문구: ${copy.hero.제목})`);
+const titleArt = titleSvg.replace('<svg ', '<svg class="hero__title-art" aria-hidden="true" focusable="false" ');
 const info = [
   ['모집 기간', show(site.모집기간_짧게), false],
   ['교육 기간', show(site.교육기간_짧게), false],
@@ -15,7 +21,11 @@ const info = [
   <div class="hero__shade" aria-hidden="true"></div>
   <div class="hero__inner container">
     <div class="hero__headline" data-reveal="load">
-      <h1 class="hero__title" id="hero-title">{copy.hero.제목}</h1>
+      {titleOk ? (
+        <h1 class="hero__title hero__title--art" id="hero-title"><span class="sr-only">{copy.hero.제목}</span><Fragment set:html={titleArt} /></h1>
+      ) : (
+        <h1 class="hero__title" id="hero-title">{copy.hero.제목}</h1>
+      )}
       <p class="hero__sub">{copy.hero.보조}</p>
       <p class="hero__desc">{copy.hero.설명}</p>
     </div>
@@ -74,6 +84,9 @@ const info = [
     background-clip: text;
     color: transparent;
   }
+  /* 그림 제목: 글자 높이(72×1.2)에 맞추고, 좁은 화면에서는 폭에 맞춰 줄어든다 */
+  .hero__title--art { display: flex; justify-content: center; max-width: 100%; }
+  .hero__title--art :global(.hero__title-art) { display: block; width: auto; max-width: 100%; height: calc(var(--fs-hero) * 1.2); }
   .hero__sub {
     margin-top: 8px;
     color: var(--color-accent);
