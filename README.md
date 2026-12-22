@@ -46,7 +46,7 @@ npm run preview  # 만든 배포용 파일 미리 보기
 | 백엔드 연결 (저장·조회) | `site.ts`의 `백엔드주소` + `src/scripts/apply-api.ts` |
 | 색·글자 크기·간격 | `src/styles/tokens.css` |
 | 이미지 | `src/assets/img/` (빌드할 때 자동으로 압축·변환) |
-| S2 카드 그림 움직임 (마우스 올림·화면에 보일 때) | `src/scripts/s2-motion.ts`(DNA 입자), `src/sections/S2Starts.astro`(칩 배선·칩). 그림을 바꾸면 `s2_ai_wires.png`·`s2_ai_chip.png`·`s2_bio.png` 세 장을 같이 교체 |
+| S2 카드 그림 움직임 (마우스 올림·화면에 보일 때) | `src/scripts/s2-motion.ts`(DNA 입자), `src/sections/S2Starts.astro`(칩 배선·칩). 그림을 바꾸면 `s2_ai_wires.png`·`s2_ai_chip.png`·`s2_bio.png`와 DNA 순서 지도 `s2_bio_order.png`(색이 형성 순서를 뜻함, 압축하지 않음)를 같이 교체 |
 | 배포 주소 (공유 미리보기·사이트맵·robots에 쓰임) | `site.ts`의 `배포주소` (지금은 `https://example.com` 자리표시) |
 | 공유 미리보기 이미지 (1200×630) · 파비콘 | `public/og.jpg` · `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
 | 검색 설명 | `src/layouts/Base.astro`의 `description` |

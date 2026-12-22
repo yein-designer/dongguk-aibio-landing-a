@@ -5,6 +5,8 @@ import Icon from '../components/Icon.astro';
 import aiWires from '../assets/img/s2_ai_wires.png';
 import aiChip from '../assets/img/s2_ai_chip.png';
 import bio from '../assets/img/s2_bio.png';
+// DNA 형성 순서 지도(보는 그림 아님). 색 값이 순서라 압축·변환하면 안 되어 원본 그대로 씀
+import bioOrder from '../assets/img/s2_bio_order.png?url';
 import { copy } from '../data/site';
 const s = copy.starts;
 const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px, 100vw', format: 'webp', quality: 75 } as const;
@@ -25,7 +27,7 @@ const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px,
             ) : (
               <>
                 <Image src={bio} class="s2-dna" data-s2-dna {...imgOpt} />
-                <canvas class="s2-dust" aria-hidden="true" data-s2-dust></canvas>
+                <canvas class="s2-dust" aria-hidden="true" data-s2-dust data-order={bioOrder}></canvas>
               </>
             )}
           </div>
