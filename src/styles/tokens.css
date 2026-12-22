@@ -52,7 +52,7 @@
   --fs-title-s: clamp(17px, 15.94px + 0.28vw, 20px);
   --fs-title-xs: clamp(16px, 15.3px + 0.19vw, 18px);
   --fs-body: clamp(15px, 13.94px + 0.28vw, 18px);
-  --fs-body-s: clamp(14px, 13.65px + 0.09vw, 16px);
+  --fs-body-s: clamp(14px, 13.3px + 0.188vw, 16px);
   --fs-value: clamp(15px, 14.3px + 0.19vw, 17px);
   --fs-label: clamp(13px, 12.65px + 0.09vw, 14px);
   --fs-tab: clamp(14px, 13.65px + 0.09vw, 15px);

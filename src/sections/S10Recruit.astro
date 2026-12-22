@@ -53,13 +53,16 @@ const cols = [['모집 안내', recruit], ['교육 안내', edu]] as const;
 <style>
   .info-cols { display: grid; gap: 24px; }
   .info-col { display: flex; flex-direction: column; gap: 16px; }
-  .info-col__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
+  .info-box { flex: 1; }
+  .info-col__title { text-align: center; font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
   .info-box { padding: 12px 20px; border-radius: var(--radius-box); background: var(--color-surface-2); }
-  .info-row { display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-bottom: 1px solid var(--color-line); }
-  .info-row:last-child { border-bottom: 0; }
+  .info-row { display: flex; flex-direction: column; gap: 6px; padding: 18px 0 17px; border-bottom: 1px solid var(--color-line); } /* 시안: 선 포함 줄 높이 62 */
+  .info-row:last-child { padding-bottom: 18px; border-bottom: 0; }
+  /* 시안: 교육 안내 상자는 마지막 줄 아래에도 선이 있음 */
+  .info-col:nth-child(2) .info-row:last-child { padding-bottom: 17px; border-bottom: 1px solid var(--color-line); }
   .info-row dt { flex: none; color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
-  .info-row dd { font-size: var(--fs-body-s); line-height: 1.63; }
-  .sub-heading { margin: var(--section-gap) 0; font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
+  .info-row dd { font-size: var(--fs-body-s); line-height: 1.625; }
+  .sub-heading { margin: var(--section-gap) 0; text-align: center; font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
   .flow { position: relative; display: grid; gap: 32px; }
   .flow__step { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .flow__icon {
@@ -71,13 +74,13 @@ const cols = [['모집 안내', recruit], ['교육 안내', edu]] as const;
     height: 64px;
     border: 1px solid rgba(251, 196, 0, 0.6);
     border-radius: 50%;
-    background: var(--color-surface);
+    background: linear-gradient(rgba(251, 196, 0, 0.14), rgba(251, 196, 0, 0.14)), var(--color-surface);
     color: var(--color-accent);
   }
   .is-final .flow__icon { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 0 22px rgba(251, 196, 0, 0.35); }
   .flow__title { margin-top: 20px; font-size: var(--fs-key); font-weight: 600; line-height: 1.36; }
   .flow__date { margin-top: 8px; color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
-  .flow__desc { margin-top: 12px; color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .flow__desc { margin-top: 12px; color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.625; }
   @media (min-width: 768px) {
     .info-box { padding: 12px 28px; }
     .info-row { flex-direction: row; gap: 24px; }

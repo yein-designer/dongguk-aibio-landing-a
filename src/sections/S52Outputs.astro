@@ -70,7 +70,7 @@ const s = copy.outputs;
   .out__pic img { width: 100%; height: 100%; object-fit: cover; }
   .out__text { display: flex; flex-direction: column; gap: 10px; padding: 28px 32px 32px; }
   .out__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
-  .out__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .out__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.625; }
   .out__arrows {
     position: absolute;
     left: 50%;
@@ -78,11 +78,12 @@ const s = copy.outputs;
     z-index: 4;
     display: flex;
     justify-content: space-between;
-    width: calc(var(--card-w) + 120px);
+    width: calc(var(--card-w) + 108px);
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
   .out__arrows > :global(*) { pointer-events: auto; }
+  @media (min-width: 1024px) { .out { padding-bottom: 6px; } } /* 시안 넘겨보기 영역 높이 452 */
   @media (max-width: 767px) {
     .out__arrows { display: none; }
     .out__text { padding: 20px; }

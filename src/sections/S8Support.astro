@@ -76,15 +76,15 @@ const s = copy.support;
   .step__when { color: var(--color-alt-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; white-space: pre; }
   .step__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; white-space: pre-line; }
   .step__divider { margin: 0; border: 0; border-top: 1px solid var(--color-alt-line); }
-  .step__items { display: flex; flex-direction: column; gap: 10px; color: var(--color-alt-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .step__items { display: flex; flex-direction: column; gap: 10px; color: var(--color-alt-text-sub); font-size: var(--fs-body-s); line-height: 1.625; }
   .step__items li { display: flex; align-items: center; gap: 10px; }
   .step__items li::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); }
-  .step--highlight { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 0 32px rgba(251, 196, 0, 0.35); }
+  .step--highlight { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 16px 48px rgba(251, 196, 0, 0.45); }
   .step--highlight .step__when { color: var(--color-on-accent); }
   .step--highlight .step__divider { border-color: var(--color-on-accent); }
   .step--highlight .step__items { color: rgba(11, 13, 16, 0.85); }
   .step--highlight .step__items li::before { background: var(--color-on-accent); }
-  .step__big { display: flex; flex-direction: column; gap: 2px; padding-top: 32px; }
+  .step__big { display: flex; flex-direction: column; gap: 2px; margin-top: -16px; padding-top: 32px; } /* 시안: 목록 바로 아래 32 (카드 gap 16 상쇄) */
   .step__big strong { font-size: var(--fs-display); font-weight: 700; line-height: 1.29; letter-spacing: -0.032em; }
   .step__big span { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
 

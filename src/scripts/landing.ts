@@ -41,17 +41,20 @@ function initCurriculum() {
   const bar = root.querySelector<HTMLElement>('[data-cur-bar]')!;
   const names = accs.map((a) => a.textContent!.replace(/\s+/g, ' ').trim());
   let index = 0;
+  // 처음에는 시안처럼 손잡이가 막대 왼쪽 끝, 칸은 채우지 않음 (내용은 01 공통기초)
+  let untouched = true;
 
   const endX = (i: number) => {
     const s = segs[i];
     return s.offsetLeft + s.offsetWidth;
   };
-  const placeHandle = () => { handle.style.left = `${endX(index)}px`; };
+  const placeHandle = () => { handle.style.left = untouched ? '0px' : `${endX(index)}px`; };
 
-  const select = (i: number, fromAcc = false) => {
+  const select = (i: number, fromAcc = false, initial = false) => {
+    if (!initial) untouched = false;
     index = Math.max(0, Math.min(segs.length - 1, i));
     segs.forEach((s, k) => {
-      s.classList.toggle('is-filled', k <= index);
+      s.classList.toggle('is-filled', !untouched && k <= index);
       s.setAttribute('aria-pressed', String(k === index));
     });
     const mobile = window.matchMedia('(max-width: 1023px)').matches;
@@ -104,7 +107,7 @@ function initCurriculum() {
     handle.addEventListener('pointercancel', up);
   });
   window.addEventListener('resize', placeHandle);
-  select(0);
+  select(0, false, true);
 }
 
 /* ── S5 프로젝트 탭 (F-05): 좌우 화살표로 이동 ── */
@@ -144,11 +147,15 @@ function initCarousels() {
     const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
     const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
     let index = 0;
+    const n = slides.length;
+    // 시안대로 끝과 처음이 이어진다 (화살표는 늘 켜짐)
     const go = (i: number) => {
-      index = Math.max(0, Math.min(slides.length - 1, i));
+      index = ((i % n) + n) % n;
       if (mode === 'stack') {
         slides.forEach((s, k) => {
-          const pos = k - index;
+          let pos = k - index;
+          if (pos > n / 2) pos -= n;
+          if (pos < -n / 2) pos += n;
           s.dataset.pos = String(Math.abs(pos) > 1 ? Math.sign(pos) * 2 : pos);
           s.setAttribute('aria-hidden', String(pos !== 0));
           s.inert = pos !== 0;
@@ -158,8 +165,6 @@ function initCarousels() {
         slides.forEach((s, k) => { s.setAttribute('aria-hidden', String(k !== index)); s.inert = k !== index; });
       }
       dots.forEach((d, k) => d.setAttribute('aria-current', String(k === index)));
-      if (prev) prev.disabled = index === 0;
-      if (next) next.disabled = index === slides.length - 1;
     };
     prev?.addEventListener('click', () => go(index - 1));
     next?.addEventListener('click', () => go(index + 1));

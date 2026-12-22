@@ -17,7 +17,7 @@ const tel = site.문의.전화.값.replace(/[^0-9]/g, '');
     </ul>
     <div class="site-footer__biz">
       <p class="site-footer__biz-title">{site.푸터.운영기관정보제목}</p>
-      <p>{site.푸터.줄1.값}</p>
+      <p class="site-footer__keep">{site.푸터.줄1.값}</p>
       <p>
         주소 : {site.푸터.주소.값}<span class="sep">  |  </span>이메일 : {show(site.문의.이메일)}<span class="sep">  |  </span>전화 : <a href={`tel:${tel}`}>{show(site.문의.전화)}</a>
       </p>
@@ -66,9 +66,12 @@ const tel = site.문의.전화.값.replace(/[^0-9]/g, '');
   .site-footer__link--strong { color: var(--color-text); font-weight: 700; }
   .site-footer__link:hover { color: var(--color-text); text-decoration: underline; }
   .site-footer__biz { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; }
-  .site-footer__biz-title { margin-bottom: 4px; font-weight: 700; }
+  .site-footer__biz-title { margin-bottom: 10px; font-weight: 700; }
+  /* 데이터의 `  |  ` 두 칸 공백을 시안대로 유지 */
+  .site-footer__keep { white-space: pre-wrap; }
   .site-footer__biz .sep { white-space: pre; }
-  .site-footer__biz a { text-decoration: underline; text-underline-offset: 2px; }
+  .site-footer__biz a { text-underline-offset: 2px; }
+  .site-footer__biz a:hover { text-decoration: underline; }
   .site-footer__copy { margin-top: 24px; }
   @media (max-width: 767px) {
     .site-footer__biz .sep { display: block; height: 0; overflow: hidden; }
