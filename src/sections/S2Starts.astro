@@ -2,20 +2,32 @@
 import { Image } from 'astro:assets';
 import SectionTitle from '../components/SectionTitle.astro';
 import Icon from '../components/Icon.astro';
-import ai from '../assets/img/s2_ai.png';
+import aiWires from '../assets/img/s2_ai_wires.png';
+import aiChip from '../assets/img/s2_ai_chip.png';
 import bio from '../assets/img/s2_bio.png';
 import { copy } from '../data/site';
 const s = copy.starts;
-const pics = { ai, bio } as const;
+const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px, 100vw', format: 'webp', quality: 75 } as const;
 ---
 <section class="section section--surface" id="intro" aria-label="교육 대상">
   <div class="container">
     <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
     <div class="starts">
       {s.카드.map((c) => (
-        <article class="start-card" data-reveal>
+        <article class="start-card" data-reveal data-s2-card>
+          {/* 마우스를 올리면(휴대폰은 화면에 보일 때 한 번) 그림이 다시 그려짐. 평소엔 완성 그림 */}
           <div class="start-card__pic">
-            <Image src={pics[c.그림]} alt="" widths={[472, 944]} sizes="(min-width: 1024px) 472px, 100vw" format="webp" quality={75} />
+            {c.그림 === 'ai' ? (
+              <>
+                <Image src={aiWires} class="s2-wires" {...imgOpt} />
+                <Image src={aiChip} class="s2-chip" {...imgOpt} />
+              </>
+            ) : (
+              <>
+                <Image src={bio} class="s2-dna" data-s2-dna {...imgOpt} />
+                <canvas class="s2-dust" aria-hidden="true" data-s2-dust></canvas>
+              </>
+            )}
           </div>
           <p class="start-card__eyebrow">{c.눈썹}</p>
           <h3 class="start-card__title">{c.제목}</h3>
@@ -34,9 +46,15 @@ const pics = { ai, bio } as const;
   </div>
 </section>
 
+<script>
+  import { initS2 } from '../scripts/s2-motion';
+  initS2();
+</script>
+
 <style>
   .starts { display: grid; gap: 20px; }
   .start-card {
+    transition: border-color 0.3s var(--ease-out);
     display: flex;
     flex-direction: column;
     padding: 24px;
@@ -44,13 +62,34 @@ const pics = { ai, bio } as const;
     border-radius: var(--radius-card);
     background: var(--color-surface);
   }
+  /* 마우스 올림: 테두리가 밝은 회색으로 [확정, 2026-12-22 요청자] */
+  .start-card:hover { border-color: var(--color-input-line); }
   .start-card__pic {
+    position: relative;
     aspect-ratio: 472 / 168;
     border-radius: var(--radius-card);
     overflow: hidden;
     background: var(--color-bg);
   }
-  .start-card__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .start-card__pic :global(img), .s2-dust { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .s2-dust { opacity: 0; pointer-events: none; }
+
+  /* 왼쪽 AI 칩: 배선이 바깥 → 안쪽으로 그어진 뒤, 칩이 위에서 살짝 내려오며 나타남 */
+  @property --s2-r { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  .start-card__pic :global(.s2-wires) {
+    -webkit-mask-image: radial-gradient(ellipse 60% 75% at 50% 56%, transparent var(--s2-r), #000 calc(var(--s2-r) + 12%));
+    mask-image: radial-gradient(ellipse 60% 75% at 50% 56%, transparent var(--s2-r), #000 calc(var(--s2-r) + 12%));
+  }
+  @keyframes s2-wires { from { --s2-r: 135%; } to { --s2-r: 0%; } }
+  @keyframes s2-chip { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+  .start-card.is-play :global(.s2-wires) { animation: s2-wires 1s cubic-bezier(0.45, 0, 0.25, 1) both; }
+  .start-card.is-play :global(.s2-chip) { animation: s2-chip 0.8s var(--ease-out) 0.75s both; }
+  /* 오른쪽 DNA: 입자가 모이며 DNA가 만들어짐 (그림은 script가 캔버스에 그림, 끝나면 원래 그림으로 바꿈) */
+  .start-card.is-dna :global(.s2-dna) { opacity: 0; }
+  .start-card.is-dna .s2-dust { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .start-card.is-play :global(.s2-wires), .start-card.is-play :global(.s2-chip) { animation: none; }
+  }
   .start-card__eyebrow { margin-top: 16px; color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
   .start-card__title { margin-top: 16px; font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; }
   .start-card__desc { margin-top: 8px; color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.625; }

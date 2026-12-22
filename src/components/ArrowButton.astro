@@ -36,4 +36,6 @@ const { dir, onPhoto = false, label } = Astro.props;
   .arrow-btn:hover:not(:disabled) { color: var(--color-on-accent); }
   .arrow-btn:hover:not(:disabled) .arrow-btn__fill { transform: scaleX(1); }
   .arrow-btn:disabled { opacity: 0.3; cursor: default; }
+  /* PC는 Figma `UI/Carousel arrow` 40. 휴대폰은 누르기 쉽게 44 유지 */
+  @media (min-width: 1024px) { .arrow-btn { width: 40px; height: 40px; } }
 </style>

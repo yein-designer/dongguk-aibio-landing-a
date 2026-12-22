@@ -52,9 +52,13 @@ import { tabs } from '../data/site';
     height: 2px;
     background: var(--color-accent);
     transform: scaleX(0);
-    transition: transform 0.25s var(--ease-out);
+    transform-origin: left;
+    transition: transform 0.3s var(--ease-out);
   }
-  .section-tabs__tab:hover { color: var(--color-text); }
+  /* Figma `UI/Section tab item` Hover: 노랑 글자 + 밑줄이 왼→오로 (0.3초) */
+  .section-tabs__tab { transition: color 0.3s var(--ease-out); }
+  .section-tabs__tab:hover { color: var(--color-accent); }
+  .section-tabs__tab:hover::after { transform: scaleX(1); }
   .section-tabs__tab[aria-current='true'] { color: var(--color-text); }
   .section-tabs__tab[aria-current='true']::after { transform: scaleX(1); }
   .section-tabs__tab:focus-visible { outline-offset: -2px; }

@@ -95,7 +95,9 @@ const s = copy.projects;
     transform: scaleY(0);
     transition: transform 0.25s var(--ease-out);
   }
-  .proj__tab:hover { color: var(--color-text); }
+  /* Figma `UI/Project tab` Hover: 바탕 한 단계 밝게(#232830) + 흰 글자 (0.15초) */
+  .proj__tab { transition-duration: 0.15s; }
+  .proj__tab:not([aria-selected='true']):hover { background: var(--color-surface-2); color: var(--color-text); }
   .proj__tab[aria-selected='true'] { border-color: var(--color-surface-2); background: var(--color-surface-2); color: var(--color-text); }
   .proj__tab[aria-selected='true']::before { transform: scaleY(1); }
   .proj__tab-name { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }

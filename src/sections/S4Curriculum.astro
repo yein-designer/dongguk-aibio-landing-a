@@ -98,7 +98,11 @@ const steps = s.단계;
     transition: color 0.25s;
   }
   .cur__seg:first-child { border-radius: 3px 0 0 3px; }
-  .cur__seg:hover { color: var(--color-text); }
+  /* Figma `UI/Curriculum segment` Hover(채우지 않은 칸): 바탕 흰색 7% 밝게 + 흰 글자 (0.15초) */
+  .cur__seg { transition: color 0.15s, background-color 0.15s; }
+  .cur__seg:not(.is-filled):hover { background-color: #32373f; color: var(--color-text); }
+  /* Figma `UI/Curriculum end` Hover: 흰색 7% 바탕 + 노랑 테두리 */
+  .cur__seg--end:not(.is-filled):hover { background-color: rgba(255, 255, 255, 0.07); border-color: var(--color-accent); }
   .cur__seg--end {
     flex: 0 0 99px;
     background: transparent;
@@ -114,6 +118,7 @@ const steps = s.단계;
     transform-origin: left;
     transition: transform 0.35s var(--ease-out);
   }
+  .cur.is-dragging .cur__seg-fill { transition: none; }
   .cur__seg-name, .cur__seg-hours { position: relative; }
   .cur__seg.is-filled { color: var(--color-on-accent); }
   .cur__seg.is-filled .cur__seg-fill { transform: scaleX(1); }

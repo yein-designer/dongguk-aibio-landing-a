@@ -86,12 +86,22 @@ function initCurriculum() {
     handle.setPointerCapture(e.pointerId);
     handle.classList.add('is-dragging');
     const rect = bar.getBoundingClientRect();
+    // 끄는 동안 노랑 채움이 손잡이 위치까지 따라옴 (마지막 '취업 연계' 칸은 테두리만)
+    const fills = segs.map((s) => s.querySelector<HTMLElement>('.cur__seg-fill'));
+    root.classList.add('is-dragging');
     const move = (ev: PointerEvent) => {
       const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
       handle.style.left = `${x}px`;
+      segs.forEach((s, k) => {
+        const r = Math.max(0, Math.min(1, (x - s.offsetLeft) / s.offsetWidth));
+        if (fills[k]) fills[k]!.style.transform = `scaleX(${r})`;
+        s.classList.toggle('is-filled', k === segs.length - 1 ? r > 0.5 : r >= 0.5);
+      });
     };
     const up = (ev: PointerEvent) => {
       handle.classList.remove('is-dragging');
+      root.classList.remove('is-dragging');
+      fills.forEach((f) => f && f.style.removeProperty('transform'));
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
       handle.removeEventListener('pointercancel', up);
@@ -212,7 +222,6 @@ function initFaq() {
     q.addEventListener('click', () => {
       const open = q.getAttribute('aria-expanded') === 'true';
       q.setAttribute('aria-expanded', String(!open));
-      document.getElementById(q.getAttribute('aria-controls')!)!.hidden = open;
     }),
   );
 }
