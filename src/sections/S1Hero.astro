@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import kv from '../assets/img/s1_keyvisual.png';
+import { site, copy, show } from '../data/site';
+const info = [
+  ['모집 기간', show(site.모집기간_짧게), false],
+  ['교육 기간', show(site.교육기간_짧게), false],
+  ['모집 정원', show(site.정원), false],
+  ['교육 방식', show(site.교육방식), false],
+  ['훈련비', show(site.훈련비_짧게), true],
+] as const;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <Image class="hero__kv" src={kv} alt="" widths={[960, 1440, 1920, 2880]} sizes="132vw" loading="eager" fetchpriority="high" format="webp" quality={72} />
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="hero__inner container">
+    <div class="hero__headline" data-reveal>
+      <h1 class="hero__title" id="hero-title">{copy.hero.제목}</h1>
+      <p class="hero__sub">{copy.hero.보조}</p>
+      <p class="hero__desc">{copy.hero.설명}</p>
+    </div>
+    <div class="hero__summary" data-reveal>
+      <p class="hero__course">{site.과정명.값}</p>
+      <dl class="hero__info">
+        {info.map(([k, val, acc]) => (
+          <div class="hero__info-item">
+            <dt>{k}</dt>
+            <dd class:list={{ 'is-accent': acc }}>{val}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+  .hero__kv {
+    position: absolute;
+    left: -23.54%;
+    top: -21.74vw;
+    width: 132.2%;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #0c0e10 0%, rgba(12, 14, 16, 0.4) 25%, rgba(12, 14, 16, 0.4) 75%, #0c0e10 100%);
+  }
+  .hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 680px;
+    padding-top: 143px;
+    padding-bottom: 80px;
+  }
+  .hero__headline { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-hero);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #a9b0ba 0%, #ffffff 50%, #a9b0ba 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero__sub {
+    margin-top: 8px;
+    color: var(--color-accent);
+    font-size: var(--fs-subdisplay);
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: -0.027em;
+  }
+  .hero__desc { margin-top: 16px; color: var(--color-text); font-size: var(--fs-body); }
+  .hero__summary {
+    width: 100%;
+    margin-top: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-80);
+  }
+  .hero__course {
+    padding: 16px;
+    border-bottom: 1px solid var(--color-line);
+    text-align: center;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: 1.33;
+  }
+  .hero__info { display: grid; grid-template-columns: 1fr 1fr; padding: 8px 0; }
+  .hero__info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .hero__info dt { color: var(--color-text-sub); font-size: var(--fs-caption); line-height: 1.38; }
+  .hero__info dd { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
+  .hero__info dd.is-accent { color: var(--color-accent); }
+  @media (max-width: 1023px) {
+    .hero__inner { min-height: 0; padding-top: 72px; padding-bottom: 56px; }
+    .hero__summary { margin-top: 48px; }
+    .hero__kv { left: -60%; top: -10%; width: 220%; }
+    .hero__info-item:last-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .hero__info { grid-template-columns: 254fr 254fr 184fr 184fr 184fr; padding: 16px 0; }
+    .hero__info-item + .hero__info-item { border-left: 1px solid var(--color-line); }
+    .hero__info-item { padding: 0 4px; }
+  }
+</style>

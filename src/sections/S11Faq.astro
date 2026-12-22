@@ -1,0 +1,146 @@
+---
+import Icon from '../components/Icon.astro';
+import { site, copy, show } from '../data/site';
+const s = copy.faq;
+const tel = site.문의.전화.값.replace(/[^0-9]/g, '');
+---
+<section class="section" id="faq" aria-label="자주 묻는 질문">
+  <div class="container">
+    <header class="section-title faq__head" data-reveal>
+      <h2 class="section-title__title">{s.제목}</h2>
+    </header>
+    <div class="faq" data-faq>
+      <div class="faq__tabs" role="group" aria-label="질문 분류" data-reveal>
+        {s.분류.map((c, i) => (
+          <button type="button" class="faq__tab" aria-pressed={i === 0 ? 'true' : 'false'} data-faq-filter={c}>{c}</button>
+        ))}
+      </div>
+      <ul class="faq__list">
+        {s.질문.map((q, i) => (
+          <li class="faq__item" data-faq-cat={q.분류} data-reveal>
+            <h3>
+              <button type="button" class="faq__q" aria-expanded="false" aria-controls={`faq-a-${i}`} id={`faq-q-${i}`}>
+                <span class="faq__mark" aria-hidden="true">Q.</span>
+                <span class="faq__text">{q.질문}</span>
+                <Icon name="chevron-down" size={20} class="faq__toggle" />
+              </button>
+            </h3>
+            <div class="faq__a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden>
+              <p>{q.답}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="faq__empty" data-faq-empty hidden>해당 질문이 없습니다</p>
+    </div>
+
+    <div class="help">
+      <div class="help__box help__box--inquiry" data-reveal>
+        <div class="help__text">
+          <p class="help__main">{s.문의제목}</p>
+          <p class="help__sub">{show(site.문의.부서)} <a href={`tel:${tel}`}>{show(site.문의.전화)}</a> · {show(site.문의.이메일)}</p>
+        </div>
+        <a class="help__btn help__btn--accent" href={site.문의.카카오채널.값 || '#'} target="_blank" rel="noopener noreferrer" data-kakao>
+          <span class="help__btn-fill" aria-hidden="true"></span>
+          <span class="help__btn-label">1:1 문의하기</span>
+          <Icon name="external-link" size={18} class="help__btn-icon" />
+          <span class="sr-only">(새 창)</span>
+        </a>
+      </div>
+      <div class="help__box help__box--share" data-reveal>
+        <div class="help__text">
+          <p class="help__main">{s.공유제목}</p>
+        </div>
+        <button type="button" class="help__btn help__btn--neutral" data-copy-link>
+          <span class="help__btn-fill" aria-hidden="true"></span>
+          <span class="help__btn-label">링크 복사하기</span>
+          <Icon name="link" size={18} class="help__btn-icon" />
+        </button>
+      </div>
+      <p class="help__fallback" data-copy-fallback hidden></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__head { margin-bottom: 28px; }
+  .faq { display: flex; flex-direction: column; gap: 32px; }
+  .faq__tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .faq__tab {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 1px solid var(--color-input-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text-sub);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    transition: color var(--t-hover), background-color var(--t-hover), border-color var(--t-hover);
+  }
+  .faq__tab:hover { color: var(--color-text); }
+  .faq__tab[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .faq__list { display: flex; flex-direction: column; gap: 16px; }
+  .faq__item { border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface); }
+  .faq__item[hidden] { display: none; }
+  .faq__q {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 24px;
+    text-align: left;
+    font-size: var(--fs-value);
+    font-weight: 700;
+    line-height: 1.41;
+  }
+  .faq__mark { flex: none; color: var(--color-accent); }
+  .faq__text { flex: 1; transition: color var(--t-hover); }
+  .faq__q:hover .faq__text { color: var(--color-text); }
+  .faq__q :global(.faq__toggle) { flex: none; margin-top: 2px; color: var(--color-text-sub); transition: transform 0.25s; }
+  .faq__q[aria-expanded='true'] :global(.faq__toggle) { transform: rotate(180deg); }
+  .faq__a { padding: 0 24px 24px 51px; color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .faq__a[hidden] { display: none; }
+  .faq__empty { color: var(--color-text-sub); text-align: center; }
+
+  .help { display: flex; flex-direction: column; gap: 12px; margin-top: var(--section-gap); }
+  .help__box {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+    border-radius: var(--radius-box);
+  }
+  .help__box--inquiry { border: 1px solid rgba(251, 196, 0, 0.3); background: rgba(251, 196, 0, 0.1); }
+  .help__box--share { border: 1px solid var(--color-line); background: var(--color-surface-2); }
+  .help__text { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .help__main { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
+  .help__sub { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .help__sub a { text-decoration: underline; text-underline-offset: 2px; }
+  .help__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 52px;
+    overflow: hidden;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-photo);
+    font-size: var(--fs-button);
+    font-weight: 700;
+    transition: color 0.3s;
+  }
+  .help__btn--accent { color: var(--color-accent); }
+  .help__btn--neutral { color: var(--color-text); }
+  .help__btn-fill { position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease-out); }
+  .help__btn-label, .help__btn :global(.help__btn-icon) { position: relative; }
+  .help__btn:hover .help__btn-fill { transform: scaleX(1); }
+  .help__btn--accent:hover .help__btn-label, .help__btn--accent:hover :global(.help__btn-icon) { color: var(--color-on-accent); }
+  .help__btn--neutral:hover .help__btn-label, .help__btn--neutral:hover :global(.help__btn-icon) { color: var(--color-bg); }
+  .help__fallback { padding: 16px; border-radius: var(--radius-card); background: var(--color-surface-2); font-size: var(--fs-body-s); word-break: break-all; user-select: all; }
+  @media (min-width: 768px) {
+    .help__box { flex-direction: row; align-items: center; gap: 24px; padding: 24px 24px 24px 32px; }
+    .help__btn { flex: 0 0 264px; width: 264px; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import Logo from './Logo.astro';
+import Modal from './Modal.astro';
+import { site, show } from '../data/site';
+const tel = site.문의.전화.값.replace(/[^0-9]/g, '');
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <Logo />
+      <p class="site-footer__course">{site.과정명.값}</p>
+    </div>
+    <hr class="site-footer__divider" />
+    <ul class="site-footer__links">
+      <li><button type="button" class="site-footer__link site-footer__link--strong" data-modal-open="modal-privacy">개인정보처리방침</button></li>
+      <li><button type="button" class="site-footer__link" data-modal-open="modal-noemail">이메일무단수집거부</button></li>
+    </ul>
+    <div class="site-footer__biz">
+      <p class="site-footer__biz-title">{site.푸터.운영기관정보제목}</p>
+      <p>{site.푸터.줄1.값}</p>
+      <p>
+        주소 : {site.푸터.주소.값}<span class="sep">  |  </span>이메일 : {show(site.문의.이메일)}<span class="sep">  |  </span>전화 : <a href={`tel:${tel}`}>{show(site.문의.전화)}</a>
+      </p>
+    </div>
+    <p class="site-footer__copy">{site.푸터.저작권}</p>
+  </div>
+</footer>
+
+<Modal id="modal-privacy" title="개인정보처리방침" wide>
+  <p>[가상] 아래는 화면 확인용 초안입니다. 최종 본문은 운영기관 확인 후 게시합니다.</p>
+  <h3>1. 처리하는 개인정보</h3>
+  <ul>
+    <li>지원서: 이름, 연락처, 생년월일, 성별, 이메일, 거주 지역, 지원 자격, 학력·배경, 역량·동기 등 지원서 기재 내용</li>
+    <li>임시저장: 작성 중인 지원서 내용</li>
+    <li>사전알림 신청: 이름, 전화번호</li>
+  </ul>
+  <h3>2. 이용 목적</h3>
+  <p>교육생 선발과 결과 안내, 채용 연계 시 인사서류 활용, 다음 기수 모집 안내</p>
+  <h3>3. 보유 기간과 파기</h3>
+  <p>지원서는 지원 접수 후 3년간 보유하고, 기간이 지나면 복구할 수 없게 파기합니다. 임시저장과 사전알림 정보의 보유 기간은 확정 후 안내합니다.</p>
+  <h3>4. 처리 위탁</h3>
+  <p>지원서 접수 시스템의 운영을 외부에 맡기는 경우, 위탁받는 곳과 업무 내용을 이곳에 안내합니다.</p>
+  <h3>5. 지원자의 권리</h3>
+  <p>지원자는 자신의 개인정보 열람·정정·삭제·처리정지를 요청할 수 있습니다.</p>
+  <h3>6. 개인정보 보호책임자</h3>
+  <p>추후 안내</p>
+</Modal>
+
+<Modal id="modal-noemail" title="이메일무단수집거부">
+  <p>본 웹사이트에 게시된 이메일 주소가 전자우편 수집 프로그램이나 그 밖의 기술적 장치를 이용하여 무단으로 수집되는 것을 거부하며, 이를 위반하면 정보통신망법에 따라 처벌될 수 있습니다.</p>
+</Modal>
+
+<style>
+  .site-footer {
+    padding: 56px 0;
+    background: var(--color-footer-bg);
+    color: var(--color-text-sub);
+    font-size: var(--fs-caption);
+    line-height: 1.38;
+  }
+  .site-footer__top { display: flex; flex-direction: column; gap: 8px; }
+  .site-footer__course { color: var(--color-text); font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
+  .site-footer__divider { margin: 24px 0; border: 0; border-top: 1px solid var(--color-line); }
+  .site-footer__links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+  .site-footer__link { min-height: 44px; margin: -12px 0; color: var(--color-text-sub); font-size: var(--fs-label); line-height: 1.43; transition: color var(--t-hover); }
+  .site-footer__link--strong { color: var(--color-text); font-weight: 700; }
+  .site-footer__link:hover { color: var(--color-text); text-decoration: underline; }
+  .site-footer__biz { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; }
+  .site-footer__biz-title { margin-bottom: 4px; font-weight: 700; }
+  .site-footer__biz .sep { white-space: pre; }
+  .site-footer__biz a { text-decoration: underline; text-underline-offset: 2px; }
+  .site-footer__copy { margin-top: 24px; }
+  @media (max-width: 767px) {
+    .site-footer__biz .sep { display: block; height: 0; overflow: hidden; }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import SectionTitle from '../components/SectionTitle.astro';
+import { copy } from '../data/site';
+const imgs = import.meta.glob<{ default: ImageMetadata }>('../assets/img/s3_*.png', { eager: true });
+const pic = (i: number) => imgs[`../assets/img/s3_${i + 1}.png`].default;
+const s = copy.domains;
+---
+<section class="section" aria-label="6개 도메인">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <ul class="domains">
+      {s.카드.map((c, i) => (
+        <li class="domain-card" data-reveal style={`--reveal-i:${i % 2}`}>
+          <div class="domain-card__text">
+            <p class="domain-card__eyebrow">DOMAIN {String(i + 1).padStart(2, '0')}</p>
+            <h3 class="domain-card__title">{c.이름}</h3>
+            <p class="domain-card__desc">{c.설명}</p>
+            <p class="domain-card__task">학습 과제 · {c.과제}</p>
+          </div>
+          <Image class="domain-card__pic" src={pic(i)} alt="" widths={[320, 640]} sizes="320px" format="webp" quality={75} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .domains { display: grid; gap: 20px; }
+  .domain-card {
+    position: relative;
+    display: flex;
+    min-height: 234px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .domain-card__text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 268px;
+    max-width: 60%;
+    padding: 32px 0 32px 32px;
+  }
+  .domain-card__eyebrow { color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .domain-card__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; }
+  .domain-card__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .domain-card__task { margin-top: 12px; font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .domain-card__pic {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 320px;
+    max-width: 62%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+  }
+  @media (max-width: 479px) {
+    .domain-card { min-height: 200px; }
+    .domain-card__text { max-width: 62%; padding: 24px 0 24px 20px; }
+    .domain-card__pic { max-width: 46%; object-position: 20% center; }
+  }
+  @media (min-width: 768px) {
+    .domains { grid-template-columns: 1fr 1fr; }
+  }
+</style>

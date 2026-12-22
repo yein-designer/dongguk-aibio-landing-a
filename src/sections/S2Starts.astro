@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import SectionTitle from '../components/SectionTitle.astro';
+import Icon from '../components/Icon.astro';
+import ai from '../assets/img/s2_ai.png';
+import bio from '../assets/img/s2_bio.png';
+import { copy } from '../data/site';
+const s = copy.starts;
+const pics = { ai, bio } as const;
+---
+<section class="section section--surface" id="intro" aria-label="교육 대상">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <div class="starts">
+      {s.카드.map((c) => (
+        <article class="start-card" data-reveal>
+          <div class="start-card__pic">
+            <Image src={pics[c.그림]} alt="" widths={[472, 944]} sizes="(min-width: 1024px) 472px, 100vw" format="webp" quality={75} />
+          </div>
+          <p class="start-card__eyebrow">{c.눈썹}</p>
+          <h3 class="start-card__title">{c.제목}</h3>
+          <p class="start-card__desc">{c.설명}</p>
+          <ol class="start-card__path">
+            {c.단계.map((t, i) => (
+              <>
+                {i > 0 && <li aria-hidden="true" class="start-card__arrow"><Icon name="chevron-right" size={24} /></li>}
+                <li class="start-card__chip">{t}</li>
+              </>
+            ))}
+          </ol>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .starts { display: grid; gap: 20px; }
+  .start-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .start-card__pic {
+    aspect-ratio: 472 / 168;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    background: var(--color-bg);
+  }
+  .start-card__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .start-card__eyebrow { margin-top: 16px; color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .start-card__title { margin-top: 16px; font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; }
+  .start-card__desc { margin-top: 8px; color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .start-card__path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 24px; }
+  .start-card__chip {
+    padding: 4px 8px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-card);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    line-height: 1.43;
+  }
+  .start-card__arrow { color: var(--color-accent); }
+  @media (min-width: 768px) {
+    .starts { grid-template-columns: 1fr 1fr; }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// 안내 창 (개인정보처리방침·이메일무단수집거부). 닫기·Esc·창 밖 누르기로 닫힘, 닫으면 연 링크로 초점이 돌아감
+interface Props { id: string; title: string; wide?: boolean }
+const { id, title, wide = false } = Astro.props;
+---
+<dialog class:list={['modal', { 'modal--wide': wide }]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="modal__box">
+    <h2 class="modal__title" id={`${id}-title`}>{title}</h2>
+    <div class="modal__body"><slot /></div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--primary" data-modal-close>닫기</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .modal {
+    width: min(480px, calc(100% - 40px));
+    max-height: 80vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-box);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-modal);
+  }
+  .modal--wide { width: min(720px, calc(100% - 40px)); }
+  .modal::backdrop { background: var(--color-dim); }
+  .modal[open] { display: flex; animation: modal-in 0.2s ease-out; }
+  @keyframes modal-in { from { opacity: 0; } to { opacity: 1; } }
+  .modal__box {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-height: 80vh;
+    padding: 32px;
+  }
+  .modal__title { font-size: var(--fs-title-s); font-weight: 700; line-height: 1.4; }
+  .modal__body {
+    overflow-y: auto;
+    color: var(--color-text-sub);
+    font-size: var(--fs-body-s);
+    line-height: 1.63;
+  }
+  .modal__body :global(h3) { margin: 16px 0 4px; color: var(--color-text); font-size: var(--fs-body-s); font-weight: 700; }
+  .modal__body :global(ul) { list-style: disc; padding-left: 20px; }
+  .modal__foot { display: flex; justify-content: flex-end; }
+</style>

@@ -1,0 +1,57 @@
+---
+import Logo from './Logo.astro';
+import { isOpen } from '../data/site';
+import { site } from '../data/site';
+interface Props { showApply?: boolean; logoConfirm?: boolean }
+const { showApply = true, logoConfirm = false } = Astro.props;
+const open = isOpen();
+---
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a href="/" class="site-header__logo" aria-label="동국대학교 AI바이오 과정 처음으로" data-exit-link={logoConfirm ? '' : undefined}>
+      <Logo />
+    </a>
+    {showApply && (
+      <a
+        class="btn btn--primary site-header__apply"
+        href={open ? '/apply/' : '/notify/'}
+        data-apply-link
+        data-start={site.모집시작.값}
+        data-end={site.모집마감.값}
+      >{open ? '지원하기' : '사전알림 신청'}</a>
+    )}
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-header__logo { display: block; }
+  .site-header__apply { min-height: 44px; }
+  @media (min-width: 1024px) {
+    .site-header__apply { min-height: 48px; padding: 0 24px; }
+  }
+</style>
+
+<script>
+  // 모집 기간 밖이면 `사전알림 신청`으로 (F-13). 빌드한 뒤에도 방문 시점 기준으로 다시 계산
+  const a = document.querySelector<HTMLAnchorElement>('[data-apply-link]');
+  if (a) {
+    const now = new Date();
+    const open = now >= new Date(a.dataset.start!) && now <= new Date(a.dataset.end!);
+    a.textContent = open ? '지원하기' : '사전알림 신청';
+    a.href = open ? '/apply/' : '/notify/';
+  }
+</script>

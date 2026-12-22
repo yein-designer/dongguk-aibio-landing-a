@@ -1,0 +1,120 @@
+/*
+ * A안 디자인 값 (문서 4의 2~4장, Figma Theme 모드 `A 정밀 캠퍼스`).
+ * 이름은 Figma 변수와 같다. B안 저장소는 이 파일만 바꿔 색을 바꾼다.
+ */
+
+/* 첫 화면 큰 제목 글꼴. 파일은 저장소에 올리지 않는다 (라이선스). public/fonts/gfc/ 에 넣으면 적용된다 */
+@font-face {
+  font-family: 'GFC Red Spirit';
+  src: url('/fonts/gfc/GFCRedSpirit-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* 색 */
+  --color-bg: #0b0d10;
+  --color-surface: #1b1f25;
+  --color-surface-80: rgba(27, 31, 37, 0.8);
+  --color-surface-2: #232830;
+  --color-tab-bg: #13161a;
+  --color-footer-bg: #050607;
+  --color-text: #f5f6f7;
+  --color-text-sub: #a9b0ba;
+  --color-line: #333943;
+  --color-accent: #fbc400;
+  --color-accent-pressed: #e0af00;
+  --color-on-accent: #0b0d10;
+  --color-alt-bg: #ffffff;
+  --color-alt-text: #111318;
+  --color-alt-text-sub: #4a515c;
+  --color-alt-line: #e3e7ec;
+  --color-alt-accent: #a67c00;
+  --color-input-line: #6b7380;
+  --color-error: #ff6b6b;
+  --color-success: #3ddc97;
+  --color-dim: rgba(0, 0, 0, 0.6);
+
+  /* 글꼴 */
+  --font-base: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'GFC Red Spirit', var(--font-base);
+
+  /* 글자 크기: 375px 모바일 값 → 1440px PC 값 (clamp) */
+  --fs-display-hero: clamp(36px, 23.32px + 3.38vw, 72px);
+  --fs-display: clamp(32px, 20.73px + 3.0vw, 64px);
+  --fs-hero: clamp(32px, 21.4px + 2.82vw, 64px);
+  --fs-subdisplay: clamp(20px, 14.37px + 1.5vw, 36px);
+  --fs-h2: clamp(24px, 18.37px + 1.5vw, 40px);
+  --fs-number: clamp(32px, 29.18px + 0.75vw, 40px);
+  --fs-title: clamp(22px, 19.18px + 0.75vw, 30px);
+  --fs-h3: clamp(18px, 15.89px + 0.56vw, 24px);
+  --fs-key: clamp(20px, 19.3px + 0.19vw, 22px);
+  --fs-title-s: clamp(17px, 15.94px + 0.28vw, 20px);
+  --fs-title-xs: clamp(16px, 15.3px + 0.19vw, 18px);
+  --fs-body: clamp(15px, 13.94px + 0.28vw, 18px);
+  --fs-body-s: clamp(14px, 13.65px + 0.09vw, 16px);
+  --fs-value: clamp(15px, 14.3px + 0.19vw, 17px);
+  --fs-label: clamp(13px, 12.65px + 0.09vw, 14px);
+  --fs-tab: clamp(14px, 13.65px + 0.09vw, 15px);
+  --fs-button: clamp(15px, 14.65px + 0.09vw, 16px);
+  --fs-caption: 13px;
+
+  /* 간격 (4px 단위) */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-80: 80px;
+
+  /* 틀 */
+  --content-max: 1060px;
+  --gutter: 20px;
+  --section-pad: 56px;
+  --section-gap: 32px;
+  --header-h: 60px;
+  --tabs-h: 48px;
+
+  /* 모서리 */
+  --radius-tag: 3px;
+  --radius-card: 4px;
+  --radius-button: 4px;
+  --radius-photo: 6px;
+  --radius-box: 8px;
+  --radius-pill: 999px;
+
+  /* 그림자 */
+  --shadow-arrow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  --shadow-modal: 0 16px 48px rgba(0, 0, 0, 0.45);
+
+  /* 움직임 (문서 4의 8장) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-hover: 0.2s;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 40px;
+    --section-pad: 80px;
+    --section-gap: 48px;
+    --header-h: 80px;
+    --tabs-h: 56px;
+  }
+}

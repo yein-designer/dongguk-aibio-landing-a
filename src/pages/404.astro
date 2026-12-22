@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base title="페이지를 찾을 수 없어요" noindex>
+  <Header />
+  <main id="main" class="notfound">
+    <div class="container notfound__inner">
+      <p class="notfound__code" aria-hidden="true">404</p>
+      <h1 class="notfound__title">찾으시는 페이지가 없어요</h1>
+      <p class="notfound__desc">주소가 바뀌었거나 없어진 페이지예요.</p>
+      <a class="btn btn--primary" href="/">과정 소개 보기</a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/common';
+</script>
+
+<style>
+  .notfound__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding-top: 120px;
+    padding-bottom: 160px;
+    text-align: center;
+  }
+  .notfound__code { color: var(--color-accent); font-size: var(--fs-display); font-weight: 700; line-height: 1; }
+  .notfound__title { font-size: var(--fs-title); font-weight: 700; }
+  .notfound__desc { margin-bottom: 16px; color: var(--color-text-sub); }
+</style>

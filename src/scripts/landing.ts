@@ -1,0 +1,247 @@
+// 랜딩(P-01) 인터랙션: 섹션 탭, 커리큘럼, 프로젝트 탭, 넘겨보기, FAQ, 문의·공유
+import { notice, reduceMotion } from './common';
+
+/* ── 섹션 탭: 지금 보는 섹션 강조 (F-02) ── */
+function initSectionTabs() {
+  const nav = document.querySelector<HTMLElement>('[data-section-tabs]');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+  const sections = links.map((a) => document.getElementById(a.dataset.tab!)).filter(Boolean) as HTMLElement[];
+  const setActive = (id: string | null) => {
+    links.forEach((a) => {
+      const on = a.dataset.tab === id;
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+      if (on && nav.scrollWidth > nav.clientWidth) {
+        nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      }
+    });
+  };
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = nav.getBoundingClientRect().bottom + 24;
+    let current: string | null = null;
+    for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
+    // S5-2~S8은 다음 탭(지원 혜택) 섹션 전까지 `프로젝트`로 남는다
+    setActive(current);
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}
+
+/* ── S4 커리큘럼 (F-04) ── */
+function initCurriculum() {
+  const root = document.querySelector<HTMLElement>('[data-curriculum]');
+  if (!root) return;
+  const segs = [...root.querySelectorAll<HTMLButtonElement>('[data-cur-seg]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-cur-panel]')];
+  const accs = [...root.querySelectorAll<HTMLButtonElement>('[data-cur-acc]')];
+  const handle = root.querySelector<HTMLElement>('[data-cur-handle]')!;
+  const bar = root.querySelector<HTMLElement>('[data-cur-bar]')!;
+  const names = accs.map((a) => a.textContent!.replace(/\s+/g, ' ').trim());
+  let index = 0;
+
+  const endX = (i: number) => {
+    const s = segs[i];
+    return s.offsetLeft + s.offsetWidth;
+  };
+  const placeHandle = () => { handle.style.left = `${endX(index)}px`; };
+
+  const select = (i: number, fromAcc = false) => {
+    index = Math.max(0, Math.min(segs.length - 1, i));
+    segs.forEach((s, k) => {
+      s.classList.toggle('is-filled', k <= index);
+      s.setAttribute('aria-pressed', String(k === index));
+    });
+    const mobile = window.matchMedia('(max-width: 1023px)').matches;
+    panels.forEach((p, k) => {
+      if (mobile && fromAcc) return;
+      p.hidden = k !== index;
+    });
+    accs.forEach((a, k) => a.setAttribute('aria-expanded', String(!panels[k].hidden)));
+    handle.setAttribute('aria-valuenow', String(index + 1));
+    handle.setAttribute('aria-valuetext', names[index]);
+    placeHandle();
+  };
+
+  segs.forEach((s, i) => s.addEventListener('click', () => select(i)));
+  accs.forEach((a, i) =>
+    a.addEventListener('click', () => {
+      panels[i].hidden = !panels[i].hidden;
+      a.setAttribute('aria-expanded', String(!panels[i].hidden));
+    }),
+  );
+  handle.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); select(index + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); select(index - 1); }
+    if (e.key === 'Home') { e.preventDefault(); select(0); }
+    if (e.key === 'End') { e.preventDefault(); select(segs.length - 1); }
+  });
+  // 손잡이 끌기: 좌우 양방향, 놓은 위치의 칸이 선택됨
+  handle.addEventListener('pointerdown', (e) => {
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add('is-dragging');
+    const rect = bar.getBoundingClientRect();
+    const move = (ev: PointerEvent) => {
+      const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+      handle.style.left = `${x}px`;
+    };
+    const up = (ev: PointerEvent) => {
+      handle.classList.remove('is-dragging');
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      handle.removeEventListener('pointercancel', up);
+      const x = ev.clientX - rect.left;
+      let pick = segs.length - 1;
+      for (let k = 0; k < segs.length; k++) {
+        if (x < segs[k].offsetLeft + segs[k].offsetWidth) { pick = k; break; }
+      }
+      select(pick);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+    handle.addEventListener('pointercancel', up);
+  });
+  window.addEventListener('resize', placeHandle);
+  select(0);
+}
+
+/* ── S5 프로젝트 탭 (F-05): 좌우 화살표로 이동 ── */
+function initTabs() {
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const activate = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        const on = k === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(t.getAttribute('aria-controls')!);
+        if (p) p.hidden = !on;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => activate(i));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); activate((i + 1) % n, true); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); activate((i - 1 + n) % n, true); }
+        if (e.key === 'Home') { e.preventDefault(); activate(0, true); }
+        if (e.key === 'End') { e.preventDefault(); activate(n - 1, true); }
+      });
+    });
+  });
+}
+
+/* ── 넘겨보기 (F-06): 이전·다음·점·끌기. 자동 넘김 없음 ── */
+function initCarousels() {
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const mode = root.dataset.carousel;
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-carousel-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-carousel-dots] button')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    let index = 0;
+    const go = (i: number) => {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      if (mode === 'stack') {
+        slides.forEach((s, k) => {
+          const pos = k - index;
+          s.dataset.pos = String(Math.abs(pos) > 1 ? Math.sign(pos) * 2 : pos);
+          s.setAttribute('aria-hidden', String(pos !== 0));
+          s.inert = pos !== 0;
+        });
+      } else {
+        track.style.transform = `translateX(${-index * 100}%)`;
+        slides.forEach((s, k) => { s.setAttribute('aria-hidden', String(k !== index)); s.inert = k !== index; });
+      }
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === index)));
+      if (prev) prev.disabled = index === 0;
+      if (next) next.disabled = index === slides.length - 1;
+    };
+    prev?.addEventListener('click', () => go(index - 1));
+    next?.addEventListener('click', () => go(index + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(index + 1);
+      if (e.key === 'ArrowLeft') go(index - 1);
+    });
+    // 끌기·밀기
+    let startX = 0;
+    let dragging = false;
+    track.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; });
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+    });
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+    go(0);
+  });
+}
+
+/* ── FAQ (F-07) ── */
+function initFaq() {
+  const root = document.querySelector<HTMLElement>('[data-faq]');
+  if (!root) return;
+  const filters = [...root.querySelectorAll<HTMLButtonElement>('[data-faq-filter]')];
+  const items = [...root.querySelectorAll<HTMLElement>('[data-faq-cat]')];
+  const empty = root.querySelector<HTMLElement>('[data-faq-empty]')!;
+  filters.forEach((f) =>
+    f.addEventListener('click', () => {
+      const cat = f.dataset.faqFilter!;
+      filters.forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+      let shown = 0;
+      items.forEach((it) => {
+        const on = cat === '전체' || it.dataset.faqCat === cat;
+        it.hidden = !on;
+        if (on) shown++;
+      });
+      empty.hidden = shown > 0;
+    }),
+  );
+  root.querySelectorAll<HTMLButtonElement>('.faq__q').forEach((q) =>
+    q.addEventListener('click', () => {
+      const open = q.getAttribute('aria-expanded') === 'true';
+      q.setAttribute('aria-expanded', String(!open));
+      document.getElementById(q.getAttribute('aria-controls')!)!.hidden = open;
+    }),
+  );
+}
+
+/* ── 문의·공유 (F-08) ── */
+function initHelp() {
+  const kakao = document.querySelector<HTMLAnchorElement>('[data-kakao]');
+  kakao?.addEventListener('click', (e) => {
+    if (kakao.getAttribute('href') === '#') {
+      e.preventDefault();
+      notice('카카오톡 채널은 준비 중이에요');
+    }
+  });
+  const btn = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+  const fallback = document.querySelector<HTMLElement>('[data-copy-fallback]');
+  btn?.addEventListener('click', async () => {
+    const url = location.origin + location.pathname;
+    try {
+      await navigator.clipboard.writeText(url);
+      notice('링크를 복사했어요');
+    } catch {
+      if (fallback) {
+        const touch = matchMedia('(pointer: coarse)').matches;
+        fallback.textContent = `${url}\n${touch ? '주소를 길게 눌러 복사해 주세요' : '주소를 선택해 복사해 주세요'}`;
+        fallback.style.whiteSpace = 'pre-line';
+        fallback.hidden = false;
+      }
+    }
+  });
+}
+
+initSectionTabs();
+initCurriculum();
+initTabs();
+initCarousels();
+initFaq();
+initHelp();

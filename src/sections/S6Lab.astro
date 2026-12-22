@@ -1,0 +1,115 @@
+---
+import { Image } from 'astro:assets';
+import SectionTitle from '../components/SectionTitle.astro';
+import ArrowButton from '../components/ArrowButton.astro';
+import { copy } from '../data/site';
+import slide1 from '../assets/img/slide1_lab-room.jpg';
+import slide2 from '../assets/img/slide2_lab-bench.jpg';
+const cards = import.meta.glob<{ default: ImageMetadata }>('../assets/img/card*.jpg', { eager: true });
+const cardPic = (k: string) => Object.entries(cards).find(([p]) => p.includes(`/${k}_`))![1].default;
+const slides = { slide1, slide2 } as const;
+const s = copy.lab;
+---
+<section class="section section--surface" aria-label="실습 환경">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <div class="space" data-carousel="slide" aria-roledescription="넘겨보기" aria-label="실습 공간" data-reveal>
+      <div class="space__viewport">
+        <div class="space__track" data-carousel-track>
+          {s.공간.map((sp, i) => (
+            <figure class="space__slide" data-carousel-slide aria-roledescription="슬라이드" aria-label={`${i + 1} / ${s.공간.length}: ${sp.이름}`}>
+              <Image src={slides[sp.그림 as keyof typeof slides]} alt={sp.대체글} widths={[640, 1060, 2120]} sizes="(min-width: 1140px) 1060px, calc(100vw - 40px)" format="webp" quality={72} />
+              <figcaption class="space__caption">
+                <span class="space__label">{sp.꼬리표}</span>
+                <strong class="space__name">{sp.이름}</strong>
+                <span class="space__desc">{sp.설명}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div class="space__prev"><ArrowButton dir="prev" onPhoto label="이전 실습 공간" /></div>
+      <div class="space__next"><ArrowButton dir="next" onPhoto label="다음 실습 공간" /></div>
+      <div class="dots space__dots" data-carousel-dots>
+        {s.공간.map((sp, i) => <button type="button" class="dot" aria-label={`${i + 1}번째 실습 공간 보기: ${sp.이름}`}></button>)}
+      </div>
+    </div>
+
+    <div class="equip">
+      <div class="group-title" data-reveal>
+        <h3 class="group-title__name">{s.장비제목}</h3>
+        <p class="group-title__desc">{s.장비설명}</p>
+      </div>
+      <ul class="equip__grid">
+        {s.장비.map((e, i) => (
+          <li class="equip__card" data-reveal style={`--reveal-i:${i % 3}`}>
+            <div class="equip__photo">
+              <Image src={cardPic(e.그림)} alt={`${e.이름} 예시 이미지`} widths={[337, 674]} sizes="(min-width: 1024px) 337px, (min-width: 768px) 50vw, 100vw" format="webp" quality={72} />
+            </div>
+            <div class="equip__text">
+              <p class="equip__name">{e.이름}</p>
+              <p class="equip__desc">{e.설명}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <dl class="env" data-reveal>
+        {s.환경.map(([k, val]) => (
+          <div class="env__item"><dt>{k}</dt><dd>{val}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .space { position: relative; --dot-off: rgba(255, 255, 255, 0.4); }
+  .space__viewport { overflow: hidden; border-radius: var(--radius-photo); background: var(--color-surface-2); touch-action: pan-y; }
+  .space__track { display: flex; transition: transform 0.45s var(--ease-out); }
+  .space__slide { position: relative; flex: 0 0 100%; aspect-ratio: 1060 / 520; }
+  .space__slide img { width: 100%; height: 100%; object-fit: cover; }
+  .space__slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(11, 13, 16, 0) 45%, #0b0d10 100%);
+  }
+  .space__caption { position: absolute; left: 40px; bottom: 40px; z-index: 1; display: flex; flex-direction: column; gap: 8px; max-width: calc(100% - 160px); }
+  .space__label { color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; }
+  .space__name { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
+  .space__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .space__prev, .space__next { position: absolute; top: 50%; transform: translateY(-50%); }
+  .space__prev { left: 26px; }
+  .space__next { right: 26px; }
+  .space__dots { position: absolute; right: 40px; bottom: 40px; }
+  @media (max-width: 767px) {
+    .space__slide { aspect-ratio: 4 / 5; }
+    .space__caption { left: 20px; bottom: 48px; max-width: calc(100% - 40px); }
+    .space__dots { left: 20px; right: auto; bottom: 20px; }
+    .space__prev { left: 12px; }
+    .space__next { right: 12px; }
+  }
+
+  .equip { display: flex; flex-direction: column; gap: 20px; margin-top: var(--section-gap); }
+  .equip__grid { display: grid; gap: 24px; }
+  .equip__card { overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-photo); background: var(--color-surface); }
+  .equip__photo { position: relative; aspect-ratio: 335 / 224; background: var(--color-surface-2); }
+  .equip__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .equip__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 13, 16, 0) 35%, #0b0d10 100%); }
+  .equip__text { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px 24px; }
+  .equip__name { font-size: var(--fs-title-xs); font-weight: 700; line-height: 1.4; }
+  .equip__desc { color: var(--color-text-sub); font-size: 15px; line-height: 1.6; }
+  .env {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    padding: 20px 24px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-photo);
+  }
+  .env__item { display: flex; align-items: baseline; gap: 16px; }
+  .env dt { color: var(--color-text-sub); font-size: var(--fs-label); font-weight: 700; }
+  .env dd { font-size: var(--fs-body-s); line-height: 1.63; }
+  @media (min-width: 768px) { .equip__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .equip__grid { grid-template-columns: repeat(3, 1fr); } }
+</style>

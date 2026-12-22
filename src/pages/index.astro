@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionTabs from '../components/SectionTabs.astro';
+import Footer from '../components/Footer.astro';
+import S1Hero from '../sections/S1Hero.astro';
+import S1Banner from '../sections/S1Banner.astro';
+import S2Starts from '../sections/S2Starts.astro';
+import S3Domains from '../sections/S3Domains.astro';
+import S4Curriculum from '../sections/S4Curriculum.astro';
+import S5Projects from '../sections/S5Projects.astro';
+import S52Outputs from '../sections/S52Outputs.astro';
+import S6Lab from '../sections/S6Lab.astro';
+import S7People from '../sections/S7People.astro';
+import S8Support from '../sections/S8Support.astro';
+import S9Benefits from '../sections/S9Benefits.astro';
+import S10Recruit from '../sections/S10Recruit.astro';
+import S11Faq from '../sections/S11Faq.astro';
+---
+<Base>
+  <Header />
+  <main id="main">
+    <S1Hero />
+    <S1Banner />
+    <SectionTabs />
+    <S2Starts />
+    <S3Domains />
+    <S4Curriculum />
+    <S5Projects />
+    <S52Outputs />
+    <S6Lab />
+    <S7People />
+    <S8Support />
+    <S9Benefits />
+    <S10Recruit />
+    <S11Faq />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/common';
+  import '../scripts/landing';
+</script>

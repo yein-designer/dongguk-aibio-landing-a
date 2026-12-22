@@ -1,0 +1,31 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# 글꼴 파일은 저장소에 올리지 않음 (사용 권한 확인 전, 내 컴퓨터에서만)
+public/fonts/gfc/
+
+# 도구 설정
+.claude/
+.vscode/

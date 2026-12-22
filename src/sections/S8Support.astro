@@ -1,0 +1,112 @@
+---
+import { copy } from '../data/site';
+const s = copy.support;
+---
+<section class="support" aria-label="학습·취업 지원">
+  <div class="support__glow support__glow--tl" aria-hidden="true"></div>
+  <div class="support__glow support__glow--br" aria-hidden="true"></div>
+  <div class="container support__inner">
+    <header class="section-title support__title" data-reveal>
+      <div class="section-title__heading">
+        <p class="section-title__eyebrow">{s.눈썹}</p>
+        <h2 class="section-title__title">{s.제목앞}<em>{s.제목강조}</em>{s.제목뒤}</h2>
+      </div>
+      <p class="section-title__desc">{s.설명}</p>
+    </header>
+    <div class="timeline">
+      <div class="timeline__track" aria-hidden="true">
+        <span class="timeline__line"></span>
+        {s.단계.map((_, i) => <span class:list={['timeline__node', { 'is-last': i === s.단계.length - 1 }]} style={`--i:${i}`}></span>)}
+      </div>
+      <ol class="timeline__cards">
+        {s.단계.map((st, i) => (
+          <li class:list={['step', { 'step--highlight': '강조' in st }]} data-reveal style={`--reveal-i:${i}`}>
+            <p class="step__when">{st.번호}<span>  </span>{st.시점}</p>
+            <h3 class="step__title">{st.제목}</h3>
+            <hr class="step__divider" />
+            <ul class="step__items">{st.항목.map((it) => <li>{it}</li>)}</ul>
+            {'강조' in st && (
+              <div class="step__big">
+                <strong>{st.강조}</strong>
+                <span>{st.강조설명}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .support {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 0;
+    background: var(--color-alt-bg);
+    color: var(--color-alt-text);
+  }
+  .support__glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  .support__glow--tl {
+    left: -520px; top: -380px; width: 1100px; height: 760px;
+    background: radial-gradient(closest-side, rgba(251, 196, 0, 0.32) 0%, rgba(251, 196, 0, 0.11) 45%, rgba(251, 196, 0, 0) 100%);
+  }
+  .support__glow--br {
+    right: -580px; bottom: -264px; width: 1200px; height: 820px;
+    background: radial-gradient(closest-side, rgba(251, 196, 0, 0.38) 0%, rgba(251, 196, 0, 0.13) 45%, rgba(251, 196, 0, 0) 100%);
+  }
+  .support__inner { position: relative; }
+  .support__title .section-title__eyebrow { color: var(--color-alt-accent); }
+  .support__title .section-title__desc { color: var(--color-alt-text-sub); }
+  .support__title em { font-style: normal; color: var(--color-alt-accent); }
+
+  .timeline { display: flex; flex-direction: column; gap: 28px; }
+  .timeline__track { display: none; }
+  .timeline__cards { display: grid; gap: 20px; }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+    border: 1px solid var(--color-alt-line);
+    border-radius: 16px;
+    background: var(--color-alt-bg);
+    box-shadow: 0 8px 24px rgba(17, 19, 24, 0.06);
+  }
+  .step__when { color: var(--color-alt-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; white-space: pre; }
+  .step__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; white-space: pre-line; }
+  .step__divider { margin: 0; border: 0; border-top: 1px solid var(--color-alt-line); }
+  .step__items { display: flex; flex-direction: column; gap: 10px; color: var(--color-alt-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .step__items li { display: flex; align-items: center; gap: 10px; }
+  .step__items li::before { content: ''; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); }
+  .step--highlight { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 0 32px rgba(251, 196, 0, 0.35); }
+  .step--highlight .step__when { color: var(--color-on-accent); }
+  .step--highlight .step__divider { border-color: var(--color-on-accent); }
+  .step--highlight .step__items { color: rgba(11, 13, 16, 0.85); }
+  .step--highlight .step__items li::before { background: var(--color-on-accent); }
+  .step__big { display: flex; flex-direction: column; gap: 2px; padding-top: 32px; }
+  .step__big strong { font-size: var(--fs-display); font-weight: 700; line-height: 1.29; letter-spacing: -0.032em; }
+  .step__big span { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
+
+  @media (min-width: 768px) { .timeline__cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) {
+    .support { padding: 112px 0; }
+    .support__inner { max-width: 1240px; padding: 0; }
+    .support__title { padding: 0 90px; }
+    .timeline__track { position: relative; display: block; height: 32px; }
+    .timeline__line {
+      position: absolute; left: 148px; right: 147px; top: 14px; height: 4px; border-radius: 2px;
+      background: linear-gradient(90deg, #e9edf2 0%, var(--color-accent) 100%);
+    }
+    .timeline__node {
+      position: absolute; top: 9px; left: calc(141px + var(--i) * 315px);
+      width: 14px; height: 14px; border: 3px solid var(--color-accent); border-radius: 50%; background: var(--color-alt-bg);
+    }
+    .timeline__node.is-last {
+      top: 6px; left: 1083px; width: 20px; height: 20px; border: 0; background: var(--color-accent);
+      box-shadow: 0 0 0 7px var(--color-accent);
+    }
+    .timeline__cards { grid-template-columns: repeat(4, 1fr); }
+    .step { min-height: 427px; }
+  }
+</style>

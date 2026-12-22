@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+interface Props { dir: 'prev' | 'next'; onPhoto?: boolean; label: string }
+const { dir, onPhoto = false, label } = Astro.props;
+---
+<button type="button" class:list={['arrow-btn', `arrow-btn--${dir}`, { 'arrow-btn--photo': onPhoto }]} data-carousel-prev={dir === 'prev' ? '' : undefined} data-carousel-next={dir === 'next' ? '' : undefined} aria-label={label}>
+  <span class="arrow-btn__fill" aria-hidden="true"></span>
+  <Icon name={dir === 'prev' ? 'chevron-left' : 'chevron-right'} size={20} class="arrow-btn__icon" />
+</button>
+
+<style>
+  .arrow-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-button);
+    color: var(--color-accent);
+    box-shadow: var(--shadow-arrow);
+    transition: color 0.3s, opacity 0.2s;
+  }
+  .arrow-btn--photo { background: rgba(11, 13, 16, 0.6); }
+  .arrow-btn__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .arrow-btn--prev .arrow-btn__fill { transform-origin: right; }
+  .arrow-btn--next .arrow-btn__fill { transform-origin: left; }
+  .arrow-btn :global(.arrow-btn__icon) { position: relative; }
+  .arrow-btn:hover:not(:disabled) { color: var(--color-on-accent); }
+  .arrow-btn:hover:not(:disabled) .arrow-btn__fill { transform: scaleX(1); }
+  .arrow-btn:disabled { opacity: 0.3; cursor: default; }
+</style>

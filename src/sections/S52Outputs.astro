@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import SectionTitle from '../components/SectionTitle.astro';
+import ArrowButton from '../components/ArrowButton.astro';
+import { copy } from '../data/site';
+const imgs = import.meta.glob<{ default: ImageMetadata }>('../assets/img/s52_*.png', { eager: true });
+const pic = (i: number, k: string) => imgs[`../assets/img/s52_${i + 1}_${k}.png`].default;
+const s = copy.outputs;
+---
+<section class="section outputs" aria-label="결과물">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <div class="out" data-carousel="stack" aria-roledescription="넘겨보기" aria-label="결과물 4가지" data-reveal>
+      <div class="out__stage" data-carousel-track>
+        {s.카드.map((c, i) => (
+          <article class="out__card" data-carousel-slide aria-roledescription="슬라이드" aria-label={`${i + 1} / ${s.카드.length}: ${c.이름}`}>
+            <div class="out__pic">
+              <Image src={pic(i, c.그림)} alt={`${c.이름} 예시 화면`} widths={[460, 920]} sizes="(min-width: 1024px) 460px, calc(100vw - 40px)" format="webp" quality={78} />
+            </div>
+            <div class="out__text">
+              <h3 class="out__title">{c.이름}</h3>
+              <p class="out__desc">{c.설명}</p>
+            </div>
+          </article>
+        ))}
+        <div class="out__arrows">
+          <ArrowButton dir="prev" label="이전 결과물" />
+          <ArrowButton dir="next" label="다음 결과물" />
+        </div>
+      </div>
+      <div class="dots" data-carousel-dots>
+        {s.카드.map((c, i) => <button type="button" class="dot" aria-label={`${i + 1}번째 결과물 보기: ${c.이름}`}></button>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .outputs { overflow: hidden; }
+  .out { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+  .out__stage {
+    position: relative;
+    width: 100%;
+    height: var(--card-h);
+    --card-w: min(460px, calc(100vw - 40px));
+    --card-h: calc(var(--card-w) * 406 / 460);
+    --offset: calc(var(--card-w) * 0.6435);
+    touch-action: pan-y;
+  }
+  .out__card {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: var(--card-w);
+    margin-left: calc(var(--card-w) / -2);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-photo);
+    background: var(--color-surface-2);
+    transition: transform 0.45s var(--ease-out), opacity 0.45s var(--ease-out);
+    transform: translateX(0) scale(0.6);
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .out__card[data-pos='0'] { transform: none; opacity: 1; z-index: 3; pointer-events: auto; }
+  .out__card[data-pos='-1'] { transform: translateX(calc(var(--offset) * -1)) scale(0.8); opacity: 0.35; z-index: 2; }
+  .out__card[data-pos='1'] { transform: translateX(var(--offset)) scale(0.8); opacity: 0.35; z-index: 2; }
+  .out__pic { aspect-ratio: 458 / 276; background: var(--color-bg); }
+  .out__pic img { width: 100%; height: 100%; object-fit: cover; }
+  .out__text { display: flex; flex-direction: column; gap: 10px; padding: 28px 32px 32px; }
+  .out__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; }
+  .out__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .out__arrows {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    width: calc(var(--card-w) + 120px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .out__arrows > :global(*) { pointer-events: auto; }
+  @media (max-width: 767px) {
+    .out__arrows { display: none; }
+    .out__text { padding: 20px; }
+  }
+</style>

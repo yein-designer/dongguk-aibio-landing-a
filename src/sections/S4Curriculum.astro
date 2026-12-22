@@ -1,0 +1,223 @@
+---
+import SectionTitle from '../components/SectionTitle.astro';
+import Icon from '../components/Icon.astro';
+import { copy } from '../data/site';
+const s = copy.curriculum;
+const steps = s.단계;
+---
+<section class="section section--surface" id="curriculum" aria-label="커리큘럼">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <div class="cur" data-curriculum data-reveal>
+      <div class="cur__progress">
+        <div class="cur__bar" data-cur-bar>
+          {steps.map((st, i) => (
+            <button
+              type="button"
+              class:list={['cur__seg', { 'cur__seg--end': i === steps.length - 1 }]}
+              style={st.폭 ? `flex: ${st.폭} 1 0` : undefined}
+              data-cur-seg={i}
+              aria-controls={`cur-panel-${i}`}
+            >
+              <span class="cur__seg-fill" aria-hidden="true"></span>
+              <span class="cur__seg-name">{st.번호 ? `${st.번호} ${st.이름}` : st.이름}</span>
+              {st.폭 > 0 && <span class="cur__seg-hours">{st.시간}</span>}
+            </button>
+          ))}
+          <span
+            class="cur__handle"
+            role="slider"
+            tabindex="0"
+            aria-label="커리큘럼 단계"
+            aria-valuemin="1"
+            aria-valuemax={steps.length}
+            aria-valuenow="1"
+            aria-valuetext={`${steps[0].이름} ${steps[0].시간}`}
+            data-cur-handle
+          ><span class="cur__knob"></span><span class="cur__stem"></span></span>
+        </div>
+        <p class="cur__total">합계 <strong>{s.합계}</strong></p>
+      </div>
+
+      <div class="cur__panels">
+        {steps.map((st, i) => (
+          <div class="cur__item" data-cur-item={i}>
+            <button type="button" class="cur__acc" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`cur-panel-${i}`} data-cur-acc={i}>
+              <span class="cur__acc-name">{st.번호 ? `${st.번호} ${st.이름}` : st.이름}</span>
+              <span class="cur__acc-hours">{st.시간}</span>
+              <Icon name="chevron-down" size={20} class="cur__acc-icon" />
+            </button>
+            <div class="cur__panel" id={`cur-panel-${i}`} data-cur-panel={i} hidden={i !== 0}>
+              <div class="cur__summary">
+                <p class="cur__step-name">{st.번호 ? `${st.번호} ${st.이름}` : st.이름}</p>
+                <p class="cur__hours">{st.시간}</p>
+                <p class="cur__desc">{st.설명}</p>
+              </div>
+              <div class="cur__content">
+                <div>
+                  <p class="cur__block-title">{st.목록제목}</p>
+                  <ul class="cur__rows">
+                    {st.목록.map(([name, h]) => (
+                      <li class="cur__row"><span>{name}</span>{h && <span class="cur__row-hours">{h}</span>}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p class="cur__block-title">{st.도구제목}</p>
+                  <ul class="cur__chips">
+                    {st.도구.map((t) => <li class="cur__chip">{t}</li>)}
+                  </ul>
+                </div>
+                {'안내' in st && st.안내 && <p class="cur__notice">{st.안내}</p>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cur { display: flex; flex-direction: column; gap: 32px; }
+  .cur__progress { display: none; }
+  .cur__bar { position: relative; display: flex; gap: 1px; height: 40px; border-radius: 3px; }
+  .cur__seg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-surface-2);
+    color: var(--color-text-sub);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    line-height: 1.43;
+    white-space: nowrap;
+    transition: color 0.25s;
+  }
+  .cur__seg:first-child { border-radius: 3px 0 0 3px; }
+  .cur__seg:hover { color: var(--color-text); }
+  .cur__seg--end {
+    flex: 0 0 99px;
+    background: transparent;
+    border: 1px dashed var(--color-line);
+    border-radius: 0 3px 3px 0;
+    color: var(--color-text);
+  }
+  .cur__seg-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .cur__seg-name, .cur__seg-hours { position: relative; }
+  .cur__seg.is-filled { color: var(--color-on-accent); }
+  .cur__seg.is-filled .cur__seg-fill { transform: scaleX(1); }
+  .cur__seg--end.is-filled { color: var(--color-accent); border-color: var(--color-accent); }
+  .cur__seg--end .cur__seg-fill { display: none; }
+  .cur__handle {
+    position: absolute;
+    top: -28px;
+    left: 0;
+    width: 16px;
+    height: 68px;
+    margin-left: -8px;
+    cursor: grab;
+    touch-action: none;
+    transition: left 0.35s var(--ease-out);
+    border-radius: 8px;
+  }
+  .cur__handle.is-dragging { cursor: grabbing; transition: none; }
+  .cur__knob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-bg);
+    box-shadow: 0 0 12px rgba(251, 196, 0, 0.5);
+  }
+  .cur__stem { position: absolute; top: 16px; left: 7px; width: 2px; height: 52px; background: var(--color-accent); }
+  .cur__handle::before { content: ''; position: absolute; inset: -14px; }
+  .cur__total { margin-top: 12px; color: var(--color-text-sub); font-size: var(--fs-label); text-align: right; }
+  .cur__total strong { color: var(--color-text); }
+
+  .cur__panels { display: flex; flex-direction: column; gap: 8px; }
+  .cur__acc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+    text-align: left;
+    font-weight: 700;
+  }
+  .cur__acc-name { flex: 1; font-size: var(--fs-title-xs); }
+  .cur__acc-hours { color: var(--color-accent); font-size: var(--fs-label); }
+  .cur__acc :global(.cur__acc-icon) { color: var(--color-text-sub); transition: transform 0.25s; }
+  .cur__acc[aria-expanded='true'] :global(.cur__acc-icon) { transform: rotate(180deg); }
+  .cur__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 20px;
+    border: 1px solid var(--color-line);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--color-surface-2);
+  }
+  .cur__panel[hidden] { display: none; }
+  .cur__summary { display: flex; flex-direction: column; gap: 8px; }
+  .cur__step-name { color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; }
+  .cur__hours { font-size: var(--fs-number); font-weight: 700; line-height: 1.3; letter-spacing: -0.028em; }
+  .cur__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .cur__content { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+  .cur__block-title { margin-bottom: 8px; font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .cur__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--fs-body-s);
+    line-height: 1.63;
+  }
+  .cur__row:last-child { border-bottom: 0; }
+  .cur__row-hours { flex: none; color: var(--color-text-sub); font-size: var(--fs-label); font-weight: 700; }
+  .cur__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .cur__chip {
+    padding: 6px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    line-height: 1.43;
+  }
+  .cur__notice { color: var(--color-text-sub); font-size: var(--fs-caption); line-height: 1.38; }
+
+  @media (min-width: 1024px) {
+    .cur__progress { display: block; padding-top: 28px; }
+    .cur__acc { display: none; }
+    .cur__panels { display: block; }
+    .cur__panel {
+      flex-direction: row;
+      gap: 56px;
+      padding: 40px;
+      border-top: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+    }
+    .cur__summary { flex: 0 0 260px; }
+    .cur__content { flex: 1; }
+  }
+</style>

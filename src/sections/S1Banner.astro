@@ -1,0 +1,91 @@
+---
+import Icon from '../components/Icon.astro';
+import { copy } from '../data/site';
+const b = copy.banner;
+---
+<section class="banner" aria-labelledby="banner-title">
+  <div class="banner__line" aria-hidden="true"></div>
+  <div class="banner__inner container">
+    <div class="banner__text" data-reveal>
+      <p class="banner__eyebrow">{b.눈썹}</p>
+      <h2 class="banner__title pre" id="banner-title">{b.제목}</h2>
+      <p class="banner__desc">{b.설명}</p>
+    </div>
+    <ul class="banner__cards" data-reveal>
+      {b.카드.map((c, i) => (
+        <>
+          {i > 0 && <li class="banner__plus" aria-hidden="true"><Icon name="plus" size={16} /></li>}
+          <li class="banner__card">
+            <span class="banner__pill">{c.꼬리표}</span>
+            <strong class="banner__value">{c.값}</strong>
+            <span class="banner__note">{c.보조}</span>
+          </li>
+        </>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .banner { position: relative; background: var(--color-bg); }
+  .banner__line {
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(251, 196, 0, 0) 0%, rgba(251, 196, 0, 0.7) 50%, rgba(251, 196, 0, 0) 100%);
+  }
+  .banner__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-top: 36px;
+    padding-bottom: 36px;
+  }
+  .banner__text { display: flex; flex-direction: column; gap: 10px; }
+  .banner__eyebrow { color: var(--color-accent); font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .banner__title { font-size: var(--fs-title); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; }
+  .banner__desc { color: var(--color-text-sub); font-size: 15px; line-height: 1.6; }
+  .banner__cards { display: flex; align-items: center; gap: 16px; }
+  .banner__card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 22px 8px;
+    border: 1px solid rgba(251, 196, 0, 0.35);
+    border-radius: 12px;
+    background: rgba(251, 196, 0, 0.08);
+    text-align: center;
+  }
+  .banner__pill {
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .banner__value { color: var(--color-accent); font-size: var(--fs-title); font-weight: 700; line-height: 1.33; }
+  .banner__note { color: var(--color-text); font-size: var(--fs-caption); line-height: 1.38; }
+  .banner__plus {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--color-accent);
+    border-radius: 50%;
+    color: var(--color-accent);
+  }
+  @media (min-width: 1024px) {
+    .banner__inner { flex-direction: row; align-items: center; gap: 48px; }
+    .banner__text { flex: 1; }
+    .banner__cards { flex: none; width: 504px; }
+    .banner__card { width: 220px; flex: none; height: 150px; justify-content: center; }
+  }
+  @media (max-width: 479px) {
+    .banner__cards { flex-direction: column; align-items: stretch; }
+    .banner__plus { align-self: center; }
+  }
+</style>

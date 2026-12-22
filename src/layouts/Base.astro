@@ -1,0 +1,39 @@
+---
+import 'pretendard/dist/web/static/pretendard-dynamic-subset.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { site } from '../data/site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const {
+  title = `${site.과정명.값} | ${site.운영주체.값}`,
+  description = '6개 바이오 도메인을 모두 경험하는 960시간 대면 실전 과정. 동국대학교 AI바이오 전주기 대응 인재양성 과정 1기 모집.',
+  noindex = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.배포주소.값).href;
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <slot />
+    <div class="notice-toast" role="status" aria-live="polite" data-notice></div>
+  </body>
+</html>

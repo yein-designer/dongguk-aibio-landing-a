@@ -1,0 +1,175 @@
+---
+import SectionTitle from '../components/SectionTitle.astro';
+import Icon from '../components/Icon.astro';
+import { copy } from '../data/site';
+const s = copy.projects;
+---
+<section class="section" id="projects" aria-label="프로젝트">
+  <div class="container">
+    <SectionTitle eyebrow={s.눈썹} title={s.제목} desc={s.설명} />
+    <div class="proj" data-tabs data-reveal>
+      <div class="proj__tabs" role="tablist" aria-label="프로젝트 종류">
+        {s.탭.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="proj__tab"
+            id={`proj-tab-${i}`}
+            aria-controls={`proj-panel-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span class="proj__tab-name">{t.이름}</span>
+            <span class="proj__tab-hours">{t.탭시간}</span>
+          </button>
+        ))}
+      </div>
+      {s.탭.map((t, i) => (
+        <div class="proj__panel" role="tabpanel" id={`proj-panel-${i}`} aria-labelledby={`proj-tab-${i}`} tabindex="0" hidden={i !== 0}>
+          <div class="proj__head">
+            <h3 class="proj__title">{t.이름} <span class="proj__hours">{t.시간}</span></h3>
+            <p class="proj__desc">{t.설명}</p>
+          </div>
+          <hr class="proj__divider" />
+          <div class="proj__body">
+            <div class="proj__block">
+              <p class="proj__block-title">어떻게 진행하나요?</p>
+              <ol class="proj__flow">
+                {t.흐름.map((f, k) => (
+                  <>
+                    {k > 0 && <li class="proj__arrow" aria-hidden="true"><Icon name="chevron-right" size={20} /></li>}
+                    <li class:list={['proj__step', { 'is-key': (t.핵심 as readonly number[]).includes(k) }]}>{f}</li>
+                  </>
+                ))}
+              </ol>
+            </div>
+            {'순서' in t && (
+              <div class="proj__block">
+                <p class="proj__block-title">어떤 순서로 하나요?</p>
+                <ol class="proj__weeks">
+                  {t.순서.map(([w, d]) => (
+                    <li class="proj__week"><span class="proj__week-label">{w}</span><span class="pre">{d}</span></li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {t.블록.map((b) => (
+              <div class="proj__block">
+                <p class="proj__block-title">{b.제목}</p>
+                <ul class="proj__chips">{b.칩.map((c) => <li class="proj__chip">{c}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .proj { display: grid; gap: 16px; }
+  .proj__tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); }
+  .proj__tabs::-webkit-scrollbar { display: none; }
+  .proj__tab {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 20px 24px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-text-sub);
+    text-align: left;
+    transition: background-color var(--t-hover), color var(--t-hover);
+  }
+  .proj__tab::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    background: var(--color-accent);
+    transform: scaleY(0);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .proj__tab:hover { color: var(--color-text); }
+  .proj__tab[aria-selected='true'] { border-color: var(--color-surface-2); background: var(--color-surface-2); color: var(--color-text); }
+  .proj__tab[aria-selected='true']::before { transform: scaleY(1); }
+  .proj__tab-name { font-size: var(--fs-value); font-weight: 700; line-height: 1.41; }
+  .proj__tab-hours { font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .proj__tab[aria-selected='true'] .proj__tab-hours { color: var(--color-accent); }
+  .proj__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 24px 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-2);
+  }
+  .proj__panel[hidden] { display: none; }
+  .proj__head { display: flex; flex-direction: column; gap: 10px; }
+  .proj__title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.33; letter-spacing: -0.023em; }
+  .proj__hours { margin-left: 4px; color: var(--color-accent); }
+  .proj__desc { color: var(--color-text-sub); font-size: var(--fs-body-s); line-height: 1.63; }
+  .proj__divider { margin: 0; border: 0; border-top: 1px solid var(--color-line); }
+  .proj__body { display: flex; flex-direction: column; gap: 44px; }
+  .proj__block { display: flex; flex-direction: column; gap: 16px; }
+  .proj__block-title { font-size: var(--fs-label); font-weight: 700; line-height: 1.43; }
+  .proj__flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .proj__step {
+    flex: 1 1 0;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 8px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    text-align: center;
+  }
+  .proj__step.is-key { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .proj__arrow { flex: none; color: var(--color-text-sub); }
+  .proj__weeks { display: grid; gap: 10px; }
+  .proj__week {
+    display: flex;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    line-height: 1.43;
+  }
+  .proj__week-label { flex: 0 0 48px; color: var(--color-accent); }
+  .proj__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .proj__chip {
+    padding: 8px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    font-size: var(--fs-label);
+    font-weight: 700;
+    line-height: 1.43;
+  }
+  @media (max-width: 767px) {
+    .proj__flow { flex-direction: column; align-items: stretch; }
+    .proj__step { flex: none; }
+    .proj__arrow { align-self: center; transform: rotate(90deg); }
+  }
+  @media (min-width: 1024px) {
+    .proj { grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+    .proj__tabs { flex-direction: column; margin: 0; padding: 0; overflow: visible; }
+    .proj__tab { width: 100%; min-height: 90px; justify-content: center; }
+    .proj__panel { padding: 40px; min-height: 459px; }
+    .proj__weeks { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

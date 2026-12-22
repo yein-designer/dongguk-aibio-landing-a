@@ -1,0 +1,11 @@
+---
+// 동국대 로고 (흰 글자, 어두운 바탕용). 임시본: 공식 파일을 받으면 교체
+import svg from '../assets/logo/dongguk_white.svg?raw';
+const clean = svg.replace(/<\?xml[^>]*>\s*/, '').replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+---
+<span class="logo" set:html={clean} />
+<style>
+  .logo { display: block; width: 154px; height: 48px; }
+  .logo :global(svg) { width: 100%; height: 100%; }
+  @media (max-width: 1023px) { .logo { width: 116px; height: 36px; } }
+</style>
