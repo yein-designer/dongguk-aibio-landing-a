@@ -178,3 +178,21 @@ export function isOpenNow(start: string, end: string) {
   const now = new Date();
   return now >= new Date(start) && now <= new Date(end);
 }
+
+/** 이름·연락처·임시 비밀번호 검사 (지원서 ①과 같은 규칙·문구). 통과하면 빈 문자열 */
+export function checkKey(kind: 'name' | 'phone' | 'password', v: string, m: {
+  name: { errRequired: string; errLength: string; min: number; max: number };
+  phone: { err: string };
+  password: { err: string };
+}) {
+  if (kind === 'name') {
+    const n = len(v);
+    if (!n) return m.name.errRequired;
+    return n < m.name.min || n > m.name.max ? m.name.errLength : '';
+  }
+  if (kind === 'phone') return isPhone(v) ? '' : m.phone.err;
+  return /^\d{4,20}$/.test(v) ? '' : m.password.err;
+}
+
+/** 내 컴퓨터 실행(npm run dev)에서 ?preview= 를 붙이면 모집 기간 이동을 건너뛴다 (화면 확인용) */
+export const previewing = () => import.meta.env.DEV && new URLSearchParams(location.search).has('preview');

@@ -1,0 +1,143 @@
+---
+// P-05 지원 확인·이어쓰기 (F-17, F-18). 스위치로 `지원 확인` ↔ `이어서 작성하기`
+import Base from '../../../layouts/Base.astro';
+import Header from '../../../components/Header.astro';
+import DemoBanner from '../../../components/form/DemoBanner.astro';
+import Password from '../../../components/form/Password.astro';
+import { site } from '../../../data/site';
+import { step1Fields as s1 } from '../../../data/apply';
+import '../../../styles/form.css';
+---
+<Base title={`지원 확인·이어쓰기 | ${site.과정명.값} | ${site.운영주체.값}`} noindex>
+  <DemoBanner />
+  <Header showApply={false} />
+  <main id="main" class="form-page form-page--narrow" data-check data-start={site.모집시작.값} data-end={site.모집마감.값}>
+    <h1 class="form-title">지원 확인·이어쓰기</h1>
+    <p class="form-lead">지원서를 작성할 때 입력한 이름·연락처·임시 비밀번호를 입력해 주세요.</p>
+
+    <div class="switch" role="group" aria-label="할 일 고르기" data-switch data-mode="check" style="margin-top:32px">
+      <span class="switch__knob" aria-hidden="true"></span>
+      <button type="button" class="switch__btn" aria-pressed="true" data-mode-btn="check">지원 확인</button>
+      <button type="button" class="switch__btn" aria-pressed="false" data-mode-btn="resume">이어서 작성하기</button>
+    </div>
+
+    <form class="fields" novalidate data-check-form style="margin-top:32px">
+      <div class="field" data-field data-name="name" data-kind="name">
+        <label class="field__label" for="c-name">{s1.name.label}<span class="req" aria-hidden="true"> *</span></label>
+        <input class="input" id="c-name" name="name" type="text" autocomplete="name" maxlength={s1.name.max} aria-describedby="c-name-err" />
+        <p class="field__error" id="c-name-err" data-error></p>
+      </div>
+      <div class="field" data-field data-name="phoneNumber" data-kind="phone">
+        <label class="field__label" for="c-phone">{s1.phone.label}<span class="req" aria-hidden="true"> *</span></label>
+        <input class="input" id="c-phone" name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" data-phone placeholder="010-0000-0000" aria-describedby="c-phone-err" />
+        <p class="field__error" id="c-phone-err" data-error></p>
+      </div>
+      <Password name="tempPassword" label="임시 비밀번호" id="c-pw" max={s1.password.max} />
+
+      <div>
+        <p class="field__error" role="alert" data-form-error style="margin-bottom:12px"></p>
+        <button type="submit" class="btn btn--primary btn--block" data-submit>확인하기</button>
+      </div>
+    </form>
+
+    <div aria-live="polite" data-result style="margin-top:32px">
+      <div class="result-card" data-card="found" hidden>
+        <p class="result-card__title">지원서가 접수되어 있어요</p>
+        <p class="result-card__text" data-submitted-at></p>
+      </div>
+      <div class="result-card" data-card="none" hidden>
+        <p class="result-card__title">해당 정보로 지원한 내역이 없어요</p>
+        <p class="result-card__text">입력한 정보를 다시 확인하거나 지금 지원서를 작성해 주세요.</p>
+        <a class="btn btn--outline" href="/apply/">지원서 작성하기</a>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../../../scripts/common';
+  import { step1Fields as s1, storeKey } from '../../../data/apply';
+  import { checkSubmitted, hasDraft, loadDraft, type Keys } from '../../../scripts/apply-api';
+  import { digits, setError, focusFirstError, initNumberInputs, initPasswordToggles, checkKey, busy, session, isOpenNow, previewing } from '../../../scripts/form';
+
+  const root = document.querySelector<HTMLElement>('[data-check]')!;
+  // 모집 기간 밖에 직접 들어오면 사전알림으로 (F-13)
+  if (!isOpenNow(root.dataset.start!, root.dataset.end!) && !previewing()) location.replace('/notify/');
+
+  const form = root.querySelector<HTMLFormElement>('[data-check-form]')!;
+  const sw = root.querySelector<HTMLElement>('[data-switch]')!;
+  const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const formErr = root.querySelector<HTMLElement>('[data-form-error]')!;
+  const cards = root.querySelectorAll<HTMLElement>('[data-card]');
+  const label = { check: '확인하기', resume: '불러오기' };
+  let mode: 'check' | 'resume' = new URLSearchParams(location.search).get('mode') === 'resume' ? 'resume' : 'check';
+
+  const clearResult = () => {
+    cards.forEach((c) => (c.hidden = true));
+    formErr.textContent = '';
+  };
+  function setMode(m: typeof mode) {
+    mode = m;
+    sw.dataset.mode = m;
+    sw.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modeBtn === m)));
+    submit.textContent = label[m];
+    clearResult();
+  }
+  sw.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.modeBtn as typeof mode)));
+  setMode(mode);
+
+  const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value;
+  const kinds = { name: 'name', phoneNumber: 'phone', tempPassword: 'password' } as const;
+  function validate(n: keyof typeof kinds) {
+    const box = form.querySelector<HTMLElement>(`[data-field][data-name="${n}"]`)!;
+    const err = checkKey(kinds[n], val(n), s1);
+    setError(box, err);
+    return !err;
+  }
+  form.addEventListener('input', (e) => (e.target as HTMLElement).closest('[data-field]')?.setAttribute('data-touched', ''));
+  form.addEventListener('focusout', (e) => {
+    const box = (e.target as HTMLElement).closest<HTMLElement>('[data-field]');
+    if (box && (box.hasAttribute('data-touched') || box.classList.contains('is-error'))) validate(box.dataset.name as keyof typeof kinds);
+  });
+
+  /** 2027-01-15T14:30:00+09:00 → 2027.01.15 14:30 (한국 시간) */
+  function kst(iso: string) {
+    const d = new Date(new Date(iso).getTime() + 9 * 3600_000);
+    const p = (x: number) => String(x).padStart(2, '0');
+    return `${d.getUTCFullYear()}.${p(d.getUTCMonth() + 1)}.${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearResult();
+    const ok = (['name', 'phoneNumber', 'tempPassword'] as const).map(validate).every(Boolean);
+    if (!ok) return focusFirstError(form);
+    const keys: Keys = { name: val('name').trim(), phoneNumber: digits(val('phoneNumber')), tempPassword: val('tempPassword') };
+    busy(submit, true, '확인 중…');
+    if (mode === 'check') {
+      const res = await checkSubmitted(keys);
+      busy(submit, false);
+      if (res.result === 'success' && res.data?.submittedAt) {
+        root.querySelector<HTMLElement>('[data-submitted-at]')!.textContent = `제출 일시 ${kst(res.data.submittedAt)}`;
+        root.querySelector<HTMLElement>('[data-card="found"]')!.hidden = false;
+      } else if (res.result === 'not_found') {
+        root.querySelector<HTMLElement>('[data-card="none"]')!.hidden = false;
+      } else formErr.textContent = '확인하지 못했어요. 잠시 후 다시 시도해 주세요';
+      return;
+    }
+    // 이어서 작성하기: 임시저장이 있는지 확인 → 불러오기 → 저장한 단계의 지원서로
+    const has = await hasDraft(keys);
+    const res = has.result === 'success' ? await loadDraft(keys) : has;
+    if (res.result === 'success' && res.data) {
+      const values = { ...res.data.values, agreeCheck: true, name: keys.name, phoneNumber: keys.phoneNumber, tempPassword: keys.tempPassword };
+      session.set(storeKey.resume, { step: res.data.step, values });
+      location.href = '/apply/';
+      return;
+    }
+    busy(submit, false);
+    formErr.textContent = res.result === 'not_found' ? '입력한 정보와 일치하는 임시저장이 없어요' : '확인하지 못했어요. 잠시 후 다시 시도해 주세요';
+  });
+
+  initNumberInputs(form);
+  initPasswordToggles(form);
+</script>

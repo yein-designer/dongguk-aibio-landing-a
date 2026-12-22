@@ -41,7 +41,7 @@ function previewResult(): ApiResult['result'] | null {
   if (!import.meta.env.DEV) return null;
   const p = new URLSearchParams(location.search).get('preview');
   if (p === 'duplicate' || p === 'fail' || p === 'closed') return p;
-  if (p === 'found') return 'success';
+  if (p === 'found' || p === 'success') return 'success';
   return null;
 }
 
@@ -97,7 +97,8 @@ export function hasDraft(keys: Keys) {
 
 /** 임시저장 불러오기 → success(data: 단계·입력값) / not_found / fail */
 export function loadDraft(keys: Keys) {
-  return call<Draft>(paths.loadDraft, keys, { result: 'not_found' });
+  // 미리보기(`?preview=found`)에서는 ②단계부터 이어서 쓰는 예시를 돌려준다
+  return call<Draft>(paths.loadDraft, keys, { result: 'not_found', data: { step: 2, values: {} } });
 }
 
 /** 사전알림 신청 → success / duplicate / fail */

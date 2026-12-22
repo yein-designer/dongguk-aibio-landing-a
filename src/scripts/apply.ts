@@ -4,14 +4,14 @@ import { submitApplication, saveDraft, type Keys, type Draft } from './apply-api
 import { reduceMotion } from './common';
 import {
   digits, formatPhone, isPhone, len, setError, focusFirstError, initNumberInputs,
-  initPasswordToggles, initConsent, initCounters, toast, busy, session, isOpenNow,
+  initPasswordToggles, initConsent, initCounters, toast, busy, session, isOpenNow, previewing,
 } from './form';
 
 const root = document.querySelector<HTMLElement>('[data-apply]')!;
 const form = root.querySelector<HTMLFormElement>('[data-form]')!;
 
 // 모집 기간 밖에 직접 들어오면 사전알림으로 (F-13)
-if (!isOpenNow(root.dataset.start!, root.dataset.end!)) location.replace('/notify/');
+if (!isOpenNow(root.dataset.start!, root.dataset.end!) && !previewing()) location.replace('/notify/');
 
 const $ = <T extends Element>(s: string, r: ParentNode = root) => r.querySelector<T>(s)!;
 const sections = [...form.querySelectorAll<HTMLElement>('[data-step]')];

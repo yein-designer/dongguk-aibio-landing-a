@@ -43,7 +43,7 @@ npm run preview  # 만든 배포용 파일 미리 보기
 - 지원서는 6단계입니다. 항목은 모두 임시 값이며 운영기관 확정 뒤 `src/data/apply.ts`만 고치면 됩니다.
 - `백엔드주소`가 비어 있으면 **아무것도 저장하지 않고** 정해진 결과를 돌려줍니다. 화면 맨 위에 `시연용 화면: 입력 내용은 저장되지 않습니다`가 보입니다.
 - 백엔드 개발자는 `apply-api.ts`의 6개 함수(`submitApplication`, `checkSubmitted`, `saveDraft`, `hasDraft`, `loadDraft`, `subscribeNotify`) 안쪽만 바꾸면 됩니다. 응답 모양: `{ result: "success" | "duplicate" | "closed" | "not_found" | "fail", data?, message? }`
-- 다른 결과 화면 미리보기 (내 컴퓨터 `npm run dev`에서만): 주소 끝에 `?preview=duplicate`, `?preview=fail`, `?preview=closed`를 붙입니다. 예: `/apply/done/?preview=fail`
+- 다른 결과 화면 미리보기 (내 컴퓨터 `npm run dev`에서만): 주소 끝에 `?preview=success`, `?preview=duplicate`, `?preview=fail`, `?preview=closed`, `?preview=found`(조회·불러오기 결과 있음)를 붙입니다. `?preview`가 있으면 모집 기간에 따른 이동도 건너뜁니다. 예: `/apply/done/?preview=fail`, `/notify/?preview=success`
 
 ## 폴더
 
@@ -64,5 +64,6 @@ src/
 - [x] 404
 - [x] 지원서 6단계 (`/apply/`): 칸 검사, 임시저장, 나가기 확인, 요약, 제출
 - [x] 제출 결과 (`/apply/done/`): 완료 / 이미 지원 / 실패
-- [ ] 지원 확인·이어쓰기 (`/apply/check/`), 사전알림 신청 (`/notify/`)
+- [x] 지원 확인·이어쓰기 (`/apply/check/`)
+- [x] 사전알림 신청 (`/notify/`, 모집 기간 밖에만)
 - [ ] 공유 이미지·검색 설정, 품질 점검

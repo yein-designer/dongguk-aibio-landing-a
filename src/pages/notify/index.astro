@@ -1,0 +1,125 @@
+---
+// P-06 사전알림 신청 (F-19). 모집 기간 밖에만. 이름·전화번호·필수 동의만 받는다
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Icon from '../../components/Icon.astro';
+import DemoBanner from '../../components/form/DemoBanner.astro';
+import Toast from '../../components/form/Toast.astro';
+import Consent from '../../components/form/Consent.astro';
+import { site } from '../../data/site';
+import { step1Fields as s1, consentNotify } from '../../data/apply';
+import '../../styles/form.css';
+---
+<Base title={`사전알림 신청 | ${site.과정명.값} | ${site.운영주체.값}`} noindex>
+  <DemoBanner />
+  <Header showApply={false} />
+  <main id="main" class="form-page form-page--narrow" data-notify data-start={site.모집시작.값} data-end={site.모집마감.값}>
+    <!-- 입력 -->
+    <section data-view="form">
+      <p class="info-band" data-closed hidden>모집 기간이 끝났어요</p>
+      <h1 class="form-title">다음 기수 모집 알림 신청</h1>
+      <p class="form-lead">다음 기수 모집이 시작되면 입력하신 전화번호로 알려드려요.</p>
+
+      <form class="fields" novalidate data-notify-form style="margin-top:32px">
+        <div class="field" data-field data-name="name" data-kind="name">
+          <label class="field__label" for="n-name">{s1.name.label}<span class="req" aria-hidden="true"> *</span></label>
+          <input class="input" id="n-name" name="name" type="text" autocomplete="name" maxlength={s1.name.max} placeholder="이름을 입력해 주세요" aria-describedby="n-name-err" />
+          <p class="field__error" id="n-name-err" data-error></p>
+        </div>
+        <div class="field" data-field data-name="phoneNumber" data-kind="phone">
+          <label class="field__label" for="n-phone">전화번호<span class="req" aria-hidden="true"> *</span></label>
+          <input class="input" id="n-phone" name="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" data-phone placeholder="010-0000-0000" aria-describedby="n-phone-err" />
+          <p class="field__error" id="n-phone-err" data-error></p>
+        </div>
+        <Consent name="agreeCheck" label={s1.agree.label} lines={consentNotify} id="consent-notify" />
+        <button type="submit" class="btn btn--primary btn--block" data-submit>알림 신청하기</button>
+      </form>
+    </section>
+
+    <!-- 완료 -->
+    <section class="notify-done" data-view="success" hidden>
+      <div class="status-icon status-icon--ok" aria-hidden="true"><Icon name="check" size={32} stroke={3} /></div>
+      <h1 class="form-title" tabindex="-1">알림 신청이 완료되었어요</h1>
+      <p class="form-lead" data-done-text>다음 기수 모집이 시작되면 입력하신 전화번호로 알려드려요.</p>
+      <a class="btn btn--primary" href="/">과정 소개 보기</a>
+    </section>
+
+    <!-- 이미 신청 -->
+    <section class="notify-done" data-view="duplicate" hidden>
+      <div class="status-icon status-icon--dup" aria-hidden="true"><Icon name="check" size={32} stroke={3} /></div>
+      <h1 class="form-title" tabindex="-1">이미 알림 신청이 되어 있어요</h1>
+      <p class="form-lead">다음 기수 모집이 시작되면 신청하신 전화번호로 알려드려요.</p>
+      <a class="btn btn--primary" href="/">과정 소개 보기</a>
+    </section>
+  </main>
+  <Toast />
+</Base>
+
+<style>
+  .notify-done { text-align: center; }
+  .notify-done .btn { margin-top: 32px; }
+  @media (min-width: 1024px) { .notify-done { padding-top: 24px; } }
+</style>
+
+<script>
+  import '../../scripts/common';
+  import { step1Fields as s1, storeKey } from '../../data/apply';
+  import { subscribeNotify } from '../../scripts/apply-api';
+  import { digits, formatPhone, setError, focusFirstError, initNumberInputs, initConsent, checkKey, toast, busy, session, isOpenNow, previewing } from '../../scripts/form';
+
+  const root = document.querySelector<HTMLElement>('[data-notify]')!;
+  // 모집 기간 중에 들어오면 랜딩으로 (F-13)
+  if (isOpenNow(root.dataset.start!, root.dataset.end!) && !previewing()) location.replace('/');
+
+  // 지원서 제출 때 마감(closed)으로 넘어온 경우 위에 안내
+  if (session.get(storeKey.closed)) {
+    root.querySelector<HTMLElement>('[data-closed]')!.hidden = false;
+    session.del(storeKey.closed);
+  }
+
+  const form = root.querySelector<HTMLFormElement>('[data-notify-form]')!;
+  const submit = root.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value;
+  const box = (n: string) => form.querySelector<HTMLElement>(`[data-field][data-name="${n}"]`)!;
+
+  function validate(n: string) {
+    let err = '';
+    if (n === 'name') err = checkKey('name', val(n), s1);
+    else if (n === 'phoneNumber') err = checkKey('phone', val(n), s1);
+    else if (n === 'agreeCheck') err = (form.elements.namedItem(n) as HTMLInputElement).checked ? '' : s1.agree.err;
+    setError(box(n), err);
+    return !err;
+  }
+  form.addEventListener('input', (e) => (e.target as HTMLElement).closest('[data-field]')?.setAttribute('data-touched', ''));
+  form.addEventListener('focusout', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-field]');
+    if (b && b.dataset.kind !== 'agree' && (b.hasAttribute('data-touched') || b.classList.contains('is-error'))) validate(b.dataset.name!);
+  });
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'agreeCheck') validate('agreeCheck');
+  });
+
+  function showView(v: 'success' | 'duplicate') {
+    root.querySelectorAll<HTMLElement>('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== v));
+    root.querySelector<HTMLElement>(`[data-view="${v}"] h1`)?.focus();
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ok = ['name', 'phoneNumber', 'agreeCheck'].map(validate).every(Boolean);
+    if (!ok) return focusFirstError(form);
+    busy(submit, true, '신청 중…');
+    const phone = digits(val('phoneNumber'));
+    const res = await subscribeNotify({ name: val('name').trim(), phoneNumber: phone, agreeCheck: true });
+    busy(submit, false);
+    if (res.result === 'success') {
+      root.querySelector<HTMLElement>('[data-done-text]')!.textContent = `다음 기수 모집이 시작되면 ${formatPhone(phone)}로 알려드려요.`;
+      showView('success');
+    } else if (res.result === 'duplicate') showView('duplicate');
+    else toast('fail', '신청하지 못했어요', '잠시 후 다시 시도해 주세요'); // 입력은 그대로 둔다
+  });
+
+  initNumberInputs(form);
+  initConsent(form);
+</script>
