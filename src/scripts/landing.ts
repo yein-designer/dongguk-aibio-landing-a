@@ -150,6 +150,12 @@ function initCurriculum() {
 function initTabs() {
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    // 오른쪽 내용의 등장 순서: 위에서 아래로, 왼쪽에서 오른쪽으로
+    tabs.forEach((t) => {
+      document.getElementById(t.getAttribute('aria-controls')!)
+        ?.querySelectorAll<HTMLElement>('[data-rise]')
+        .forEach((el, n) => el.style.setProperty('--i', String(n)));
+    });
     const activate = (i: number, focus = false) => {
       // 노란 선 방향: 아래 탭으로 가면 새 선이 위→아래로 그어지고 이전 선도 아래로 빠짐. 위 탭으로 가면 반대
       const prev = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
@@ -163,7 +169,10 @@ function initTabs() {
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
         const p = document.getElementById(t.getAttribute('aria-controls')!);
-        if (p) p.hidden = !on;
+        if (!p) return;
+        p.hidden = !on;
+        // 다른 탭으로 바뀔 때만 내용이 차례로 올라옴 (같은 탭을 다시 누르면 그대로)
+        if (prev !== i) p.classList.toggle('is-enter', on);
       });
       if (focus) tabs[i].focus();
     };

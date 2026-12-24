@@ -42,14 +42,14 @@
   --fs-h2: clamp(24px, 18.37px + 1.5vw, 40px);
   --fs-number: clamp(32px, 29.18px + 0.75vw, 40px);
   --fs-title: clamp(22px, 19.18px + 0.75vw, 30px);
-  --fs-h3: clamp(18px, 15.89px + 0.56vw, 24px);
+  --fs-h3: clamp(18px, 15.89px + 0.5635vw, 24px);
   --fs-key: clamp(20px, 19.3px + 0.19vw, 22px);
   --fs-title-s: clamp(17px, 15.94px + 0.28vw, 20px);
   --fs-title-xs: clamp(16px, 15.3px + 0.19vw, 18px);
   --fs-body: clamp(15px, 13.94px + 0.28vw, 18px);
   --fs-body-s: clamp(14px, 13.3px + 0.188vw, 16px);
   --fs-value: clamp(15px, 14.3px + 0.19vw, 17px);
-  --fs-label: clamp(13px, 12.65px + 0.09vw, 14px);
+  --fs-label: clamp(13px, 12.65px + 0.094vw, 14px);
   --fs-tab: clamp(14px, 13.65px + 0.09vw, 15px);
   --fs-button: clamp(15px, 14.65px + 0.09vw, 16px);
   --fs-caption: 13px;
