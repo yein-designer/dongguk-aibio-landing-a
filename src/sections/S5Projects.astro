@@ -37,8 +37,8 @@ const s = copy.projects;
               <ol class="proj__flow">
                 {t.흐름.map((f, k) => (
                   <>
-                    {k > 0 && <li class="proj__arrow" data-rise aria-hidden="true"><Icon name="chevron-right" size={20} /></li>}
-                    <li class:list={['proj__step', { 'is-key': (t.핵심 as readonly number[]).includes(k) }]} data-rise>{f}</li>
+                    {k > 0 && <li class="proj__arrow" data-rise="x" aria-hidden="true"><Icon name="chevron-right" size={20} /></li>}
+                    <li class:list={['proj__step', { 'is-key': (t.핵심 as readonly number[]).includes(k) }]} data-rise="x">{f}</li>
                   </>
                 ))}
               </ol>
@@ -48,7 +48,7 @@ const s = copy.projects;
                 <p class="proj__block-title" data-rise>어떤 순서로 하나요?</p>
                 <ol class="proj__weeks">
                   {t.순서.map(([w, d]) => (
-                    <li class="proj__week" data-rise><span class="proj__week-label">{w}</span><span class="proj__week-task pre">{d}</span></li>
+                    <li class="proj__week" data-rise="week"><span class="proj__week-label">{w}</span><span class="proj__week-task pre">{d}</span></li>
                   ))}
                 </ol>
               </div>
@@ -133,7 +133,7 @@ const s = copy.projects;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 52px;
+    min-height: 44px; /* 위아래 여백 줄임 52→44 [확정, 2026-12-24 요청자] */
     padding: 0 8px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
@@ -158,7 +158,7 @@ const s = copy.projects;
     border: 2px solid var(--color-accent);
     border-radius: 50%;
   }
-  .proj__week::after { content: ''; position: absolute; left: 4.5px; top: 15px; bottom: -4px; width: 2px; background: var(--color-accent); }
+  .proj__week::after { content: ''; position: absolute; left: 4.5px; top: 15px; bottom: -4px; width: 2px; background: var(--color-accent); transform-origin: top left; --line-from: 1 0; }
   .proj__week:last-child::after { bottom: 0; }
   .proj__week-label { color: var(--color-accent); font-size: var(--fs-label); line-height: 1.43; }
   .proj__week-task { font-size: var(--fs-value); line-height: 1.412; }
@@ -172,12 +172,24 @@ const s = copy.projects;
     font-weight: 700;
     line-height: 1.43;
   }
-  /* 탭을 누르면 오른쪽 내용이 위에서부터 하나씩 아래→위로 올라오며 나타남 [확정, 2026-12-24 요청자]
-     순서(--i)와 is-enter는 script가 정함. 처음 화면에는 적용하지 않음 */
+  /* 탭을 누르면 오른쪽 내용이 위에서부터 차례로 나타남 [확정, 2026-12-24 요청자]
+     - 제목·설명·소제목·칩: 아래→위
+     - 흐름 칸(x): 첫 칸 → 화살표 → 둘째 칸 … 왼쪽→오른쪽
+     - 순서표(week): 원+글자 → 선이 그어짐 → 다음 원+글자 …
+     시작 시각(--d)과 is-enter는 script가 정함. 처음 화면에는 적용하지 않음 */
   @keyframes proj-rise { from { opacity: 0; translate: 0 24px; } }
-  .proj__panel.is-enter [data-rise] { animation: proj-rise 0.45s var(--ease-out) calc(var(--i, 0) * 45ms) backwards; }
+  @keyframes proj-slide { from { opacity: 0; translate: -24px 0; } }
+  @keyframes proj-dot { from { opacity: 0; scale: 0.4; } }
+  @keyframes proj-line { from { scale: var(--line-from); } }
+  .proj__panel.is-enter [data-rise] { animation: proj-rise 0.45s var(--ease-out) var(--d, 0ms) backwards; }
+  .proj__panel.is-enter [data-rise='x'] { animation-name: proj-slide; }
+  .proj__panel.is-enter [data-rise='week'] { animation: none; }
+  .proj__panel.is-enter .proj__week::before { animation: proj-dot 0.3s var(--ease-out) var(--d, 0ms) backwards; }
+  .proj__panel.is-enter .proj__week > span { animation: proj-rise 0.4s var(--ease-out) var(--d, 0ms) backwards; }
+  .proj__panel.is-enter .proj__week::after { animation: proj-line 0.2s linear calc(var(--d, 0ms) + 150ms) backwards; }
   @media (prefers-reduced-motion: reduce) {
-    .proj__panel.is-enter [data-rise] { animation: none; }
+    .proj__panel.is-enter [data-rise], .proj__panel.is-enter [data-rise='x'], .proj__panel.is-enter .proj__week > span { animation: none; }
+    .proj__panel.is-enter .proj__week::before, .proj__panel.is-enter .proj__week::after { animation: none; }
   }
   @media (max-width: 767px) {
     .proj__flow { flex-direction: column; align-items: stretch; }
@@ -192,6 +204,6 @@ const s = copy.projects;
     .proj__weeks { grid-template-columns: repeat(3, 1fr); }
     .proj__week, .proj__week:last-child { padding: 23px 16px 0 0; }
     .proj__week::before { top: 0; }
-    .proj__week::after, .proj__week:last-child::after { left: 11px; right: 0; top: 4.5px; bottom: auto; width: auto; height: 2px; }
+    .proj__week::after, .proj__week:last-child::after { left: 11px; right: 0; top: 4.5px; bottom: auto; width: auto; height: 2px; --line-from: 0 1; }
   }
 </style>

@@ -151,10 +151,16 @@ function initTabs() {
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     // 오른쪽 내용의 등장 순서: 위에서 아래로, 왼쪽에서 오른쪽으로
+    // 다음 것이 시작되기까지의 간격(ms). 순서표는 원+글자(150) 뒤 선(200)이 다 그어지면 다음 원
+    const STEP: Record<string, number> = { x: 80, week: 350 };
     tabs.forEach((t) => {
+      let at = 0;
       document.getElementById(t.getAttribute('aria-controls')!)
         ?.querySelectorAll<HTMLElement>('[data-rise]')
-        .forEach((el, n) => el.style.setProperty('--i', String(n)));
+        .forEach((el) => {
+          el.style.setProperty('--d', `${at}ms`);
+          at += STEP[el.dataset.rise!] ?? 45;
+        });
     });
     const activate = (i: number, focus = false) => {
       // 노란 선 방향: 아래 탭으로 가면 새 선이 위→아래로 그어지고 이전 선도 아래로 빠짐. 위 탭으로 가면 반대
