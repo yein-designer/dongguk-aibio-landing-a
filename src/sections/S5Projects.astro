@@ -93,7 +93,9 @@ const s = copy.projects;
     width: 3px;
     background: var(--color-accent);
     transform: scaleY(0);
-    transition: transform 0.25s var(--ease-out);
+    /* 아래 탭을 고르면 위→아래, 위 탭을 고르면 아래→위 (script가 --bar-from을 정함) [확정, 2026-12-24 요청자] */
+    transform-origin: center var(--bar-from, top);
+    transition: transform 0.35s var(--ease-out);
   }
   /* Figma `UI/Project tab` Hover: 바탕 한 단계 밝게(#232830) + 흰 글자 (0.15초) */
   .proj__tab { transition-duration: 0.15s; }

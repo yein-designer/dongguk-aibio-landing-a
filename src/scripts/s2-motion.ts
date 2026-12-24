@@ -13,7 +13,7 @@
 // 입자마다 몇 단계·몇 번째인지는 순서 지도(s2_bio_order.png)에 색으로 들어 있음
 //   R = 단계 × 40, G = 그 단계 안 진행(0~255), B = 가로대 순서(위 → 아래)
 
-type Dust = { play: () => Promise<void>; preload: () => void };
+type Dust = { ready: () => Promise<boolean>; play: () => Promise<void>; preload: () => void };
 
 // 단계별 시작 시각과 길이(ms)
 const STAGE: Record<number, [number, number]> = {
@@ -188,15 +188,21 @@ function makeDust(card: HTMLElement): Dust | null {
     ctx.putImageData(frame, 0, 0);
   };
 
-  const play = async () => {
-    cancelAnimationFrame(raf);
+  // 재생 준비. 순서 지도를 못 불러오면 false: 움직임 없이 완성 그림 그대로
+  const ready = async () => {
     preload();
     try {
       const [order] = await Promise.all([orderImg!, img.complete ? Promise.resolve() : img.decode()]);
       build(order);
+      return true;
     } catch {
-      return; // 순서 지도를 못 불러오면 움직임 없이 완성 그림 그대로
+      return false;
     }
+  };
+
+  const play = async () => {
+    cancelAnimationFrame(raf);
+    draw(0); // 지난 회차의 마지막 장면이 남아 비치지 않게
     card.classList.add('is-dna');
     const t0 = performance.now();
     await new Promise<void>((done) => {
@@ -210,7 +216,7 @@ function makeDust(card: HTMLElement): Dust | null {
     });
   };
 
-  return { play, preload };
+  return { ready, play, preload };
 }
 
 export function initS2() {
@@ -220,13 +226,21 @@ export function initS2() {
   const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const FADE_FIRST = 300; // 처음 마우스를 올렸을 때(휴대폰은 화면에 들어왔을 때) 디졸브
+  const FADE_LOOP = 500; // 반복 사이 디졸브
   const AI_END = 1550; // 왼쪽 칩: 배선 1초 + 칩 0.8초(0.75초에 시작)
 
   cards.forEach((card) => {
     const dust = makeDust(card);
-    // 한 회차 재생: 끝날 때까지 기다림
-    const play = async () => {
+    // 한 회차 재생: 완성 그림이 디졸브로 검정 배경이 된 뒤 처음부터 그려짐 [확정, 2026-12-24 요청자]. 끝날 때까지 기다림
+    const play = async (fade: number) => {
+      if (dust && !(await dust.ready())) return;
       card.classList.remove('is-play');
+      void card.offsetWidth; // 칩 애니메이션을 먼저 완전히 떼야 칩도 디졸브됨(안 그러면 바로 사라짐)
+      card.style.setProperty('--s2-fade', `${fade}ms`);
+      card.classList.add('is-fade');
+      await wait(fade);
+      card.classList.remove('is-fade');
       void card.offsetWidth; // 애니메이션을 처음부터 다시 시작
       card.classList.add('is-play');
       if (dust) await dust.play();
@@ -238,8 +252,10 @@ export function initS2() {
     const loop = async () => {
       if (running) return;
       running = true;
+      let fade = FADE_FIRST;
       while (hovering) {
-        await play();
+        await play(fade);
+        fade = FADE_LOOP;
         if (hovering) await wait(600);
       }
       running = false;
@@ -259,7 +275,7 @@ export function initS2() {
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
             io.disconnect();
-            play();
+            play(FADE_FIRST);
           }
         },
         { threshold: 0.6 },

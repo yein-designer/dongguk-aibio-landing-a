@@ -151,6 +151,13 @@ function initTabs() {
   document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const activate = (i: number, focus = false) => {
+      // 노란 선 방향: 아래 탭으로 가면 새 선이 위→아래로 그어지고 이전 선도 아래로 빠짐. 위 탭으로 가면 반대
+      const prev = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      if (prev >= 0 && prev !== i) {
+        const down = i > prev;
+        tabs[i].style.setProperty('--bar-from', down ? 'top' : 'bottom');
+        tabs[prev].style.setProperty('--bar-from', down ? 'bottom' : 'top');
+      }
       tabs.forEach((t, k) => {
         const on = k === i;
         t.setAttribute('aria-selected', String(on));

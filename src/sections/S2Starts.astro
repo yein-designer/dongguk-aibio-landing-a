@@ -90,6 +90,8 @@ const imgOpt = { alt: '', widths: [472, 944], sizes: '(min-width: 1024px) 472px,
   /* 오른쪽 DNA: 입자가 모이며 DNA가 만들어짐 (그림은 script가 캔버스에 그림, 끝나면 원래 그림으로 바꿈) */
   .start-card.is-dna :global(.s2-dna) { opacity: 0; }
   .start-card.is-dna .s2-dust { opacity: 1; }
+  /* 다시 그리기 전: 완성 그림이 디졸브로 검정 배경이 됨 [확정, 2026-12-24 요청자]. 시간은 script가 정함 */
+  .start-card.is-fade .start-card__pic :global(img) { opacity: 0; transition: opacity var(--s2-fade, 500ms) ease-in-out; }
   @media (prefers-reduced-motion: reduce) {
     .start-card.is-play :global(.s2-wires), .start-card.is-play :global(.s2-chip) { animation: none; }
   }
